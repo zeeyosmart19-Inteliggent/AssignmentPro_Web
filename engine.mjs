@@ -182,13 +182,9 @@ async function currentUser() {
 }
 const rolesOf = (u) => (u.roles && u.roles.length ? u.roles : [u.role]);
 const publicUser = (u) => ({ id: u.id, role: u.role, roles: rolesOf(u), name: u.name, email: u.email, createdAt: u.createdAt });
-/** One account can be both a student and a teacher. The role chosen at sign-in becomes the active one. */
-function activateRole(u, role) {
-  if (role !== 'student' && role !== 'teacher') return false;
-  const had = rolesOf(u).includes(role);
-  u.roles = had ? rolesOf(u) : [...rolesOf(u), role];
-  u.role = role;
-  return !had;
+/** Account type (student or teacher) is fixed when the account is created and can never be switched. */
+function wrongRole(u, role) {
+  if ((role === 'student' || role === 'teacher') && role !== u.role) fail(403, `This is a ${u.role} account. Choose “${u.role === 'teacher' ? 'Teacher' : 'Student'}” to sign in.`);
 }
 /* notifications */
 function notify(userId, role, type, title, body, link) {
@@ -328,10 +324,10 @@ route('POST', '/api/auth/login', async ({ body: b }) => {
     ? 'No account with this email was found in this browser. Check the spelling, or create an account.'
     : 'No accounts exist in this browser yet. Accounts are saved only in the browser where they were created — create an account first.');
   if (!(await verifyPassword(pw, u.passHash))) fail(401, 'Incorrect password. Please try again.');
-  // The Student/Teacher tab decides which side of the account you open; an account can have both.
-  const roleAdded = activateRole(u, b.role);
+  // Account type is fixed: a student account can't open the teacher side, and the other way round.
+  wrongRole(u, b.role);
   await createSession(u.id, !!b.remember);
-  return { user: publicUser(u), roleAdded };
+  return { user: publicUser(u) };
 }, { auth: false });
 
 route('POST', '/api/auth/oauth', async ({ body: b }) => {
@@ -344,8 +340,7 @@ route('POST', '/api/auth/oauth', async ({ body: b }) => {
   let u = db.users.find((x) => x.oauth && x.oauth[provider] === pid);
   let joined = null, classIsFull = null;
   if (!u && email) u = db.users.find((x) => x.email === email);
-  let roleAdded = false;
-  if (u) { u.oauth = { ...(u.oauth || {}), [provider]: pid }; roleAdded = activateRole(u, b.role); }
+  if (u) { wrongRole(u, b.role); u.oauth = { ...(u.oauth || {}), [provider]: pid }; }
   else {
     const role = b.role === 'teacher' ? 'teacher' : 'student';
     const name = String(b.name || '').trim().slice(0, 80) || (email ? email.split('@')[0] : 'New user');
@@ -358,7 +353,7 @@ route('POST', '/api/auth/oauth', async ({ body: b }) => {
     }
   }
   await createSession(u.id, !!b.remember);
-  return { user: publicUser(u), joined, roleAdded, classIsFull };
+  return { user: publicUser(u), joined, classIsFull };
 }, { auth: false });
 
 route('POST', '/api/auth/logout', async () => {
@@ -373,12 +368,7 @@ route('PATCH', '/api/me', async ({ user, body }) => {
   const u = userById(user.id); u.name = str(body.name, { min: 2, max: 80, field: 'Name' });
   return { user: publicUser(u) };
 });
-route('POST', '/api/me/role', async ({ user, body: b }) => {
-  const u = userById(user.id);
-  if (b.role !== 'student' && b.role !== 'teacher') fail(400, 'Choose Student or Teacher.');
-  activateRole(u, b.role);
-  return { user: publicUser(u) };
-});
+route('POST', '/api/me/role', async () => fail(403, 'Switching between student and teacher accounts is not allowed.'));
 route('POST', '/api/me/password', async ({ user, body: b }) => {
   rateLimit('pw:' + user.id, 10, 15 * 60000);
   const u = userById(user.id);

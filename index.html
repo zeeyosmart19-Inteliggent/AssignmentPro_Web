@@ -1151,13 +1151,9 @@ async function currentUser() {
 }
 const rolesOf = (u) => (u.roles && u.roles.length ? u.roles : [u.role]);
 const publicUser = (u) => ({ id: u.id, role: u.role, roles: rolesOf(u), name: u.name, email: u.email, createdAt: u.createdAt });
-/** One account can be both a student and a teacher. The role chosen at sign-in becomes the active one. */
-function activateRole(u, role) {
-  if (role !== 'student' && role !== 'teacher') return false;
-  const had = rolesOf(u).includes(role);
-  u.roles = had ? rolesOf(u) : [...rolesOf(u), role];
-  u.role = role;
-  return !had;
+/** Account type (student or teacher) is fixed when the account is created and can never be switched. */
+function wrongRole(u, role) {
+  if ((role === 'student' || role === 'teacher') && role !== u.role) fail(403, `This is a ${u.role} account. Choose “${u.role === 'teacher' ? 'Teacher' : 'Student'}” to sign in.`);
 }
 /* notifications */
 function notify(userId, role, type, title, body, link) {
@@ -1297,10 +1293,10 @@ route('POST', '/api/auth/login', async ({ body: b }) => {
     ? 'No account with this email was found in this browser. Check the spelling, or create an account.'
     : 'No accounts exist in this browser yet. Accounts are saved only in the browser where they were created — create an account first.');
   if (!(await verifyPassword(pw, u.passHash))) fail(401, 'Incorrect password. Please try again.');
-  // The Student/Teacher tab decides which side of the account you open; an account can have both.
-  const roleAdded = activateRole(u, b.role);
+  // Account type is fixed: a student account can't open the teacher side, and the other way round.
+  wrongRole(u, b.role);
   await createSession(u.id, !!b.remember);
-  return { user: publicUser(u), roleAdded };
+  return { user: publicUser(u) };
 }, { auth: false });
 
 route('POST', '/api/auth/oauth', async ({ body: b }) => {
@@ -1313,8 +1309,7 @@ route('POST', '/api/auth/oauth', async ({ body: b }) => {
   let u = db.users.find((x) => x.oauth && x.oauth[provider] === pid);
   let joined = null, classIsFull = null;
   if (!u && email) u = db.users.find((x) => x.email === email);
-  let roleAdded = false;
-  if (u) { u.oauth = { ...(u.oauth || {}), [provider]: pid }; roleAdded = activateRole(u, b.role); }
+  if (u) { wrongRole(u, b.role); u.oauth = { ...(u.oauth || {}), [provider]: pid }; }
   else {
     const role = b.role === 'teacher' ? 'teacher' : 'student';
     const name = String(b.name || '').trim().slice(0, 80) || (email ? email.split('@')[0] : 'New user');
@@ -1327,7 +1322,7 @@ route('POST', '/api/auth/oauth', async ({ body: b }) => {
     }
   }
   await createSession(u.id, !!b.remember);
-  return { user: publicUser(u), joined, roleAdded, classIsFull };
+  return { user: publicUser(u), joined, classIsFull };
 }, { auth: false });
 
 route('POST', '/api/auth/logout', async () => {
@@ -1342,12 +1337,7 @@ route('PATCH', '/api/me', async ({ user, body }) => {
   const u = userById(user.id); u.name = str(body.name, { min: 2, max: 80, field: 'Name' });
   return { user: publicUser(u) };
 });
-route('POST', '/api/me/role', async ({ user, body: b }) => {
-  const u = userById(user.id);
-  if (b.role !== 'student' && b.role !== 'teacher') fail(400, 'Choose Student or Teacher.');
-  activateRole(u, b.role);
-  return { user: publicUser(u) };
-});
+route('POST', '/api/me/role', async () => fail(403, 'Switching between student and teacher accounts is not allowed.'));
 route('POST', '/api/me/password', async ({ user, body: b }) => {
   rateLimit('pw:' + user.id, 10, 15 * 60000);
   const u = userById(user.id);
@@ -5359,7 +5349,7 @@ function shell(active) {
         </nav>
         <div class="sidebar-foot">
           <a class="user-chip" href="#/settings">${avatar(u.name)}<div class="meta"><div class="name">${esc(u.name)}</div><div class="role">${u.role}</div></div></a>
-          <div class="row" style="gap:6px;margin-top:8px">${u.role === 'teacher' ? `<button type="button" class="btn btn-sm btn-ghost role-switch" data-switch-role title="Switch to your student view" style="margin:0;flex:1">${icon('swap')}Student view</button>` : '<span style="flex:1"></span>'}${themeButton()}</div>
+          <div class="row" style="gap:6px;margin-top:8px"><span style="flex:1"></span>${themeButton()}</div>
           ${paletteSwatches()}
           ${zeeyo()}
         </div>
@@ -5506,7 +5496,7 @@ function authView(mode) {
       const rem = $('[name=remember]', card);
       const r = await api('POST', '/api/auth/oauth', { ...p, role, remember: rem ? rem.checked : true, inviteCode: role === 'student' ? ($('#f-code') ? $('#f-code').value : code) : '' });
       state.user = r.user;
-      toast(r.roleAdded ? `Your account now also has a ${r.user.role} profile. You can switch any time.` : r.joined ? `Welcome! You joined ${r.joined}.` : r.classIsFull ? `Welcome! ${r.classIsFull} is full (38 students max), so you were not added.` : `Welcome, ${r.user.name.split(' ')[0]}!`);
+      toast(r.joined ? `Welcome! You joined ${r.joined}.` : r.classIsFull ? `Welcome! ${r.classIsFull} is full (38 students max), so you were not added.` : `Welcome, ${r.user.name.split(' ')[0]}!`);
       navigate(next && next.startsWith('#/') && !/^#\/(login|register)/.test(next) ? next : homeFor(r.user), { replace: true });
     } catch (err) {
       if (!err.cancelled) { errEl.innerHTML = `${icon('alert')}<span>${esc(err.message)}</span>`; errEl.hidden = false; }
@@ -5531,8 +5521,7 @@ function authView(mode) {
       if (reg) r = await api('POST', '/api/auth/register', { ...body, name: String(fd.get('name')).trim(), inviteCode: role === 'student' ? String(fd.get('code') || '') : '' });
       else r = await api('POST', '/api/auth/login', body);
       state.user = r.user; try { localStorage.setItem('ap_last_role', r.user.role); } catch { /* ignore */ }
-      if (r.roleAdded) toast(`Your account now also has a ${r.user.role} profile. You can switch any time.`);
-      else if (r.joined) toast(`Welcome! You joined ${r.joined}.`);
+      if (r.joined) toast(`Welcome! You joined ${r.joined}.`);
       else if (r.classIsFull) toast(`${r.classIsFull} is full (38 students max), so you were not added.`, 'err');
       else toast(reg ? `Welcome to AssignmentPro, ${r.user.name.split(' ')[0]}!` : `Welcome back, ${r.user.name.split(' ')[0]}!`);
       const dest = next && next.startsWith('#/') && !/^#\/(login|register)/.test(next) ? next : homeFor(r.user);
@@ -5571,8 +5560,7 @@ async function settingsView() {
       </section>
       <section class="glass panel form-grid">
         <h3 style="font-size:18px">Account type</h3>
-        <p class="muted">You are using AssignmentPro as a <b style="text-transform:capitalize">${u.role}</b>. One account can be both a student and a teacher — switch the view any time.</p>
-        <div><button class="btn" data-switch-role>${icon('swap')}Switch to ${u.role === 'teacher' ? 'student' : 'teacher'} view</button></div>
+        <p class="muted">This is a <b style="text-transform:capitalize">${u.role}</b> account. The account type is set when the account is created and cannot be changed.</p>
       </section>
       <section class="glass panel form-grid">
         <h3 style="font-size:18px">Sessions</h3>
@@ -5615,7 +5603,7 @@ async function logout() {
 async function joinRoute({ code }) {
   const c = String(code || '').replace(/\D/g, '');
   if (!state.user) { navigate(`#/register?role=student&code=${c}`, { replace: true }); return; }
-  if (state.user.role !== 'student') { try { state.user = (await api('POST', '/api/me/role', { role: 'student' })).user; } catch (err) { toast(err.message, 'err'); return; } }
+  if (state.user.role !== 'student') { toast('Class codes are for student accounts. You are signed in as a teacher.', 'err'); navigate(homeFor(state.user), { replace: true }); return; }
   try {
     const r = await api('POST', '/api/classes/join', { code: c });
     toast(r.alreadyMember ? `You're already in ${r.class.name}` : `You joined ${r.class.name}!`);
@@ -5636,17 +5624,6 @@ registerTeacherRoutes();
 __m.quran.registerQuranRoutes();
 registerWorkspaceRoute();
 registerMessageRoutes();
-
-/* Switch between the student and teacher side of the same account. */
-document.addEventListener('click', async (e) => {
-  const b = e.target.closest('[data-switch-role]'); if (!b || !state.user) return;
-  const to = state.user.role === 'teacher' ? 'student' : 'teacher';
-  try {
-    const r = await api('POST', '/api/me/role', { role: to });
-    state.user = r.user; toast(`Switched to your ${to} view`);
-    navigate(homeFor(r.user), { replace: true, force: true });
-  } catch (err) { toast(err.message, 'err'); }
-});
 
 setSessionLostHandler(() => {
   stopPolling();
