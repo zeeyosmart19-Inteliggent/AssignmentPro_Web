@@ -942,6 +942,11 @@ html[data-theme="light"] .input:focus, html[data-theme="light"] .select:focus, h
 html[data-theme="light"] .ring::before { background: #fff; box-shadow: inset 0 0 0 1px rgba(28, 36, 86, .08); }
 .quran .q-progress .ring::before { background: linear-gradient(160deg, #0f8a64, #064e39); }
 .quran .q-progress .ring span { color: #fff; }
+
+.q-mark.listen { color: var(--text); }
+.q-mark.listen.on { color: #fff; background: linear-gradient(160deg, #1f6fb2, #134f86); box-shadow: inset 0 0 0 1px rgba(147, 197, 253, .6); }
+.q-ayah.playing { background: rgba(15, 138, 100, .2); box-shadow: inset 0 0 0 1.5px var(--q-gold), 0 10px 30px -14px rgba(227, 192, 106, .6); }
+html[data-theme="light"] .q-ayah.playing { background: rgba(15, 138, 100, .12); }
 </style>
   
 </head>
@@ -4686,6 +4691,68 @@ function surahData(n) {
   if (!surahCache.has(n)) surahCache.set(n, getJSON(`quran/s${String(n).padStart(3, '0')}.json`).catch((e) => { surahCache.delete(n); throw e; }));
   return surahCache.get(n);
 }
+/* ---------- Recitation audio (Mishary Rashid Alafasy, human reciter; Islamic Network CDN) ---------- */
+const AUDIO_BASE = 'https://cdn.islamic.network/quran/audio/128/ar.alafasy/';
+let offsets = null;
+function globalAyah(idx, s, k) {
+  if (!offsets) { offsets = [0]; for (const x of idx.surahs) offsets.push(offsets[offsets.length - 1] + x.ayahs); }
+  return offsets[s - 1] + k;
+}
+const player = { audio: null, queue: [], cur: null, root: null, follow: false };
+function paintPlayer() {
+  const r = player.root; if (!r || !r.isConnected) return;
+  $$('[data-listen]', r).forEach((b) => {
+    const on = !!player.cur && player.cur.k === Number(b.closest('[data-k]').dataset.k) && !player.cur.basmala;
+    b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on));
+    b.innerHTML = `${icon(on ? 'pause' : 'play')}<span>${on ? 'Pause' : 'Listen'}</span>`;
+  });
+  $$('.q-ayah', r).forEach((el) => el.classList.toggle('playing', !!player.cur && !player.cur.basmala && player.cur.k === Number(el.dataset.k)));
+  const all = $('[data-act="play-all"]', r);
+  if (all) { const on = player.queue.length > 0 || (player.cur && player.follow); all.innerHTML = `${icon(on ? 'stop' : 'play')}${on ? 'Stop' : 'Play all'}`; all.classList.toggle('btn-primary', !!on); }
+}
+function stopAudio() {
+  player.queue = []; player.cur = null; player.follow = false;
+  if (player.audio) { player.audio.onended = null; player.audio.onerror = null; player.audio.pause(); player.audio.removeAttribute('src'); }
+  paintPlayer();
+}
+function playNext() {
+  const item = player.queue.shift();
+  if (!item) { player.cur = null; player.follow = false; paintPlayer(); return; }
+  if (!player.audio) player.audio = new Audio();
+  const a = player.audio; player.cur = item;
+  a.onended = playNext;
+  a.onerror = () => { toast('Could not play the recitation. Check your internet connection.', 'err'); stopAudio(); };
+  a.src = AUDIO_BASE + item.g + '.mp3';
+  a.play().catch((e) => { if (e && e.name !== 'AbortError') { toast('Could not play the recitation.', 'err'); stopAudio(); } });
+  paintPlayer();
+  if (player.follow && !item.basmala && player.root) { const el = $(`.q-ayah[data-k="${item.k}"]`, player.root); if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+}
+/** Plays ayahs [from..to] of surah s; with basmala, the Basmalah is recited first (as reciters do). */
+function playRange(idx, root, s, from, to, { follow = false, basmala = false } = {}) {
+  stopAudio(); player.root = root; player.follow = follow;
+  if (basmala) player.queue.push({ g: 1, k: 0, basmala: true });
+  for (let k = from; k <= to; k++) player.queue.push({ g: globalAyah(idx, s, k), k });
+  playNext();
+}
+/** Binds Listen / Play all buttons inside a Quran view. */
+function bindPlayer(root, idx, s, from, to, hasBasmala) {
+  player.root = root;
+  root.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-listen]');
+    if (b) {
+      const k = Number(b.closest('[data-k]').dataset.k);
+      if (player.cur && player.cur.k === k && !player.cur.basmala) { stopAudio(); return; }
+      playRange(idx, root, s, k, k); return;
+    }
+    if (e.target.closest('[data-act="play-all"]')) {
+      if (player.queue.length || (player.cur && player.follow)) { stopAudio(); return; }
+      playRange(idx, root, s, from, to, { follow: true, basmala: hasBasmala && from === 1 });
+    }
+  });
+  paintPlayer();
+}
+window.addEventListener('hashchange', () => { if (!/^#\/quran\//.test(location.hash) || player.root && !player.root.isConnected) stopAudio(); });
+const listenBtn = () => `<button type="button" class="q-mark listen" data-listen aria-pressed="false" title="Listen to the recitation">${icon('play')}<span>Listen</span></button>`;
 const arDigits = (n) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
 const typeLabel = (t) => (t === 'madani' ? 'Madani' : 'Makki');
 const PREF_KEY = 'ap_q_prefs';
@@ -4707,7 +4774,7 @@ function qTabs(active) {
     : [['lib', '#/quran', 'Library'], ['mine', '#/quran/mine', 'My Quran assignments'], ['search', '#/quran/search', 'Search']];
   return `<nav class="q-tabs" aria-label="Learn Quran">${tabs.map(([k, h, l]) => `<a href="${h}" class="${k === active ? 'on' : ''}" ${k === active ? 'aria-current="page"' : ''}>${l}</a>`).join('')}</nav>`;
 }
-function qView(v, html) { loadFonts(); v.innerHTML = `<div class="view quran">${html}</div>`; return $('.quran', v); }
+function qView(v, html) { stopAudio(); loadFonts(); v.innerHTML = `<div class="view quran">${html}</div>`; return $('.quran', v); }
 
 /* ---------- Library ---------- */
 async function library() {
@@ -4809,6 +4876,7 @@ async function reader({ n }) {
       <label class="q-tog"><input type="checkbox" id="t-en" ${p.en ? 'checked' : ''}><span>English</span></label>
       <label class="q-tog"><input type="checkbox" id="t-uz" ${p.uz ? 'checked' : ''}><span>Oʻzbekcha</span></label>
       <span class="q-size" role="group" aria-label="Arabic text size"><button type="button" class="icon-btn sm" data-size="-2" aria-label="Smaller Arabic text">A−</button><button type="button" class="icon-btn sm" data-size="2" aria-label="Larger Arabic text">A+</button></span>
+      <button type="button" class="btn btn-sm" data-act="play-all">${icon('play')}Play all</button>
       <span class="spacer"></span>
       <span class="small muted" id="q-read-n"></span>
       <button type="button" class="btn btn-sm" data-act="read-all">${icon('check')}Mark surah as read</button>
@@ -4819,6 +4887,7 @@ async function reader({ n }) {
         const k = i + 1;
         return `<article class="q-ayah ${k >= hlFrom && k <= hlTo ? 'hl' : ''}" id="ayah-${k}" data-k="${k}">
           <div class="q-ayah-tools"><span class="q-num">${sn}:${k}</span>
+            ${listenBtn()}
             <button type="button" class="q-mark ${read.has(k) ? 'on' : ''}" data-mark="read" aria-pressed="${read.has(k)}" title="Mark as read">${icon('check')}<span>Read</span></button>
             <button type="button" class="q-mark mem ${mem.has(k) ? 'on' : ''}" data-mark="mem" aria-pressed="${mem.has(k)}" title="Mark as memorized">${icon('star')}<span>Memorized</span></button></div>
           <p class="q-ar" lang="ar" dir="rtl">${esc(ar)} <span class="q-end">${arDigits(k)}</span></p>
@@ -4828,8 +4897,9 @@ async function reader({ n }) {
       }).join('')}
     </div>
     <div class="q-pager">${prev ? `<a class="btn" href="#/quran/s/${prev.n}">${icon('chevronL')}${esc(prev.name)}</a>` : '<span></span>'}${next ? `<a class="btn" href="#/quran/s/${next.n}">${esc(next.name)}${icon('chevronR')}</a>` : '<span></span>'}</div>
-    <p class="q-source">Arabic: Uthmani script (Tanzil) · English: Saheeh International · Uzbek: Muhammad Sodiq Muhammad Yusuf</p>`);
+    <p class="q-source">Arabic: Uthmani script (Tanzil) · English: Saheeh International · Uzbek: Muhammad Sodiq Muhammad Yusuf · Recitation: Mishary Rashid Alafasy</p>`);
   const ayahs = $('#q-ayahs', root);
+  bindPlayer(root, idx, sn, 1, meta.ayahs, meta.bismillah);
   const count = () => { $('#q-read-n', root).textContent = `${read.size}/${meta.ayahs} read · ${mem.size} memorized`; };
   count();
   root.addEventListener('change', (e) => {
@@ -4960,6 +5030,7 @@ async function workView({ id }) {
     <div class="q-toolbar glass glass-thin">
       <label class="q-tog"><input type="checkbox" id="t-en" ${p.en ? 'checked' : ''}><span>English</span></label>
       <label class="q-tog"><input type="checkbox" id="t-uz" ${p.uz ? 'checked' : ''}><span>Oʻzbekcha</span></label>
+      <button type="button" class="btn btn-sm" data-act="play-all">${icon('play')}Play all</button>
       <span class="spacer"></span>
       <button type="button" class="btn btn-sm" data-act="all">${icon('check')}Mark all as ${verb.toLowerCase()}</button>
     </div>
@@ -4967,12 +5038,14 @@ async function workView({ id }) {
     <div class="q-ayahs ${p.en ? '' : 'no-en'} ${p.uz ? '' : 'no-uz'}" id="q-ayahs" style="--q-size:${p.size}px">
       ${Array.from({ length: a.total }, (_, i) => a.fromAyah + i).map((k) => `<article class="q-ayah" data-k="${k}">
         <div class="q-ayah-tools"><span class="q-num">${a.surah}:${k}</span>
+          ${listenBtn()}
           <button type="button" class="q-mark ${isMem ? 'mem' : ''}" data-done aria-pressed="false">${icon(isMem ? 'star' : 'check')}<span>${verb}</span></button></div>
         <p class="q-ar" lang="ar" dir="rtl">${esc(data.ar[k - 1])} <span class="q-end">${arDigits(k)}</span></p>
         <p class="q-en" lang="en">${esc(data.en[k - 1])}</p><p class="q-uz" lang="uz">${esc(data.uz[k - 1])}</p></article>`).join('')}
     </div>
     <section class="glass panel q-panel q-turnin" id="q-turnin"></section>`);
   const ayahs = $('#q-ayahs', root);
+  bindPlayer(root, idx, a.surah, a.fromAyah, a.toAyah, meta.bismillah);
   const draw = () => {
     $$('[data-done]', root).forEach((b) => { const on = done.has(Number(b.closest('[data-k]').dataset.k)); b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); b.disabled = !!locked(); });
     $('[data-act="all"]', root).disabled = !!locked();
