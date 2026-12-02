@@ -5794,8 +5794,8 @@ async function libraryHub() {
     ${libTabs('hub')}
     <div class="lib-cards">
       <a class="lib-card glass" href="#/quran"><span class="lib-ic" style="--g:linear-gradient(135deg,#0f766e,#14b8a6)">${icon('quran')}</span><div><h3>The Noble Quran</h3><p>114 surahs · 6,236 ayahs with recitation</p></div><span class="lib-ar q-ar" lang="ar" dir="rtl">ٱلْقُرْآنُ ٱلْكَرِيمُ</span></a>
-      <a class="lib-card glass" href="#/library/names"><span class="lib-ic" style="--g:linear-gradient(135deg,#b45309,#f59e0b)">${icon('star')}</span><div><h3>99 Names of Allah</h3><p>Al-Asmaʼ al-Husna with meanings</p></div><span class="lib-ar q-ar" lang="ar" dir="rtl">ٱلْأَسْمَاءُ ٱلْحُسْنَىٰ</span></a>
-      <a class="lib-card glass" href="#/library/duas"><span class="lib-ic" style="--g:linear-gradient(135deg,#6d28d9,#a78bfa)">${icon('heart')}</span><div><h3>Duas and adhkar</h3><p>La ilaha illallah, daily duas and duas from the Quran</p></div><span class="lib-ar q-ar" lang="ar" dir="rtl">الأَدْعِيَةُ وَالأَذْكَارُ</span></a>
+      <a class="lib-card glass" href="#/library/names"><span class="lib-ic" style="--g:linear-gradient(135deg,#b45309,#f59e0b)">${icon('star')}</span><div><h3>99 Names of Allah</h3><p>Each Name in Arabic with its meaning</p></div><span class="lib-ar q-ar" lang="ar" dir="rtl">ٱلْأَسْمَاءُ ٱلْحُسْنَىٰ</span></a>
+      <a class="lib-card glass" href="#/library/duas"><span class="lib-ic" style="--g:linear-gradient(135deg,#6d28d9,#a78bfa)">${icon('heart')}</span><div><h3>Duas and adhkar</h3><p>Words of remembrance, daily duas and duas from the Quran</p></div><span class="lib-ar q-ar" lang="ar" dir="rtl">الأَدْعِيَةُ وَالأَذْكَارُ</span></a>
     </div>
     <section class="glass panel lib-today" id="lib-today"></section>`);
   try {
@@ -5806,7 +5806,7 @@ async function libraryHub() {
     const d = duas.items[day % duas.items.length];
     $('#lib-today', root).innerHTML = `<div class="section-title"><h2>For today</h2></div>
       <div class="lib-today-grid">
-        <a class="lib-name mini" href="#/library/names?n=${n.n}">${star(n.n)}<div class="q-ar" lang="ar" dir="rtl">${esc(n.ar)}</div><b translate="no">${esc(n.tr)}</b><div class="q-en" lang="en">${esc(n.en)}</div><div class="q-uz" lang="uz">${esc(n.uz)}</div></a>
+        <a class="lib-name mini" href="#/library/names?n=${n.n}">${star(n.n)}<div class="q-ar" lang="ar" dir="rtl">${esc(n.ar)}</div><div class="q-en" lang="en">${esc(n.en)}</div><div class="q-uz" lang="uz">${esc(n.uz)}</div></a>
         ${duaCard(d, duas, true)}
       </div>`;
   } catch (e) { const el = $('#lib-today', root); if (el) el.innerHTML = `<p class="muted">${esc(e.message)}</p>`; }
@@ -5820,17 +5820,17 @@ async function namesView() {
   let data; try { data = await getJSON('quran/names.json'); } catch (e) { if (alive()) v.innerHTML = errorView(e.message); return; }
   if (!alive()) return;
   const qs = new URLSearchParams((location.hash.split('?')[1]) || '');
-  const root = libView(v, `${libHead('Library', '99 Names of Allah', 'Al-Asmaʼ al-Husna: each Name in Arabic, with its transliteration and meaning in English and Uzbek.')}
+  const root = libView(v, `${libHead('Library', '99 Names of Allah', 'Each Name in Arabic, with its meaning in English and Uzbek.')}
     ${libTabs('names')}
     <div class="lib-tools glass"><span class="lib-search">${icon('target')}<input class="input" type="search" id="n-q" placeholder="Search a Name, meaning or number" aria-label="Search the 99 Names" autocomplete="off"></span><span class="faint small" id="n-count"></span></div>
     <div class="lib-names" id="n-grid"></div>
-    <p class="hint lib-src">Arabic, transliteration and English meanings from the AlAdhan API (Asma al-Husna). Uzbek meanings prepared for AssignmentPro.</p>`);
+    <p class="hint lib-src">Arabic and English meanings from the AlAdhan API (Asma al-Husna). Uzbek meanings prepared for AssignmentPro.</p>`);
   const grid = $('#n-grid', root), count = $('#n-count', root), inp = $('#n-q', root);
   const draw = () => {
     const q = fold(inp.value.trim());
     const list = data.names.filter((x) => !q || String(x.n) === q || [x.ar, x.tr, x.en, x.uz].some((f) => fold(f).includes(q)));
     count.textContent = q ? `${list.length} of 99` : '99 Names';
-    grid.innerHTML = list.length ? list.map((x) => `<article class="lib-name glass" id="name-${x.n}">${star(x.n)}<div class="q-ar" lang="ar" dir="rtl">${esc(x.ar)}</div><b translate="no">${esc(x.tr)}</b><div class="q-en" lang="en">${esc(x.en)}</div><div class="q-uz" lang="uz">${esc(x.uz)}</div></article>`).join('')
+    grid.innerHTML = list.length ? list.map((x) => `<article class="lib-name glass" id="name-${x.n}">${star(x.n)}<div class="q-ar" lang="ar" dir="rtl">${esc(x.ar)}</div><div class="q-en" lang="en">${esc(x.en)}</div><div class="q-uz" lang="uz">${esc(x.uz)}</div></article>`).join('')
       : `<div class="empty" style="grid-column:1/-1"><div class="art">${icon('target')}</div><h3>No matching Names</h3><p>Try another word, or a number from 1 to 99.</p></div>`;
   };
   inp.addEventListener('input', draw);
@@ -5845,7 +5845,6 @@ function duaCard(d, data, mini = false) {
   return `<article class="lib-dua glass ${mini ? 'mini' : ''}" id="dua-${esc(d.id)}">
     <header><h3>${esc(d.title)}</h3><button type="button" class="icon-btn" data-copy="${esc(d.id)}" aria-label="Copy" title="Copy">${icon('copy')}</button></header>
     <div class="q-ar" lang="ar" dir="rtl">${esc(d.ar)}</div>
-    ${d.tr ? `<div class="lib-tr" translate="no"><i>${esc(d.tr)}</i></div>` : ''}
     <div class="lib-tl"><span class="lib-lang">English</span><div class="q-en" lang="en">${esc(d.en)}</div></div>
     <div class="lib-tl"><span class="lib-lang">Oʻzbekcha</span><div class="q-uz" lang="uz">${esc(d.uz)}</div></div>
     ${d.note ? `<p class="lib-note">${icon('info')}<span>${esc(d.note)}</span></p>` : ''}
@@ -5858,16 +5857,16 @@ async function duasView() {
   let data; try { data = await getJSON('quran/duas.json'); } catch (e) { if (alive()) v.innerHTML = errorView(e.message); return; }
   if (!alive()) return;
   let cat = 'all';
-  const root = libView(v, `${libHead('Library', 'Duas and adhkar', 'Words of remembrance and duas for every day, in Arabic with transliteration, English and Uzbek.')}
+  const root = libView(v, `${libHead('Library', 'Duas and adhkar', 'Words of remembrance and duas for every day, in Arabic with English and Uzbek.')}
     ${libTabs('duas')}
     <div class="lib-tools glass"><span class="lib-search">${icon('target')}<input class="input" type="search" id="d-q" placeholder="Search duas" aria-label="Search duas" autocomplete="off"></span>
       <div class="lib-cats" role="group" aria-label="Category"><button type="button" class="lang-pill" data-cat="all" aria-pressed="true">All</button>${data.categories.map((c) => `<button type="button" class="lang-pill" data-cat="${c.id}" aria-pressed="false">${esc(c.title)}</button>`).join('')}</div></div>
     <div id="d-list"></div>
-    <p class="hint lib-src">Arabic, transliteration and English: Hisnul Muslim (Fortress of the Muslim, hisnmuslim.com). Duas from the Quran use the same verified text as the Quran reader, with the Uzbek translation of Muhammad Sodiq Muhammad Yusuf. Uzbek for the other duas was prepared for AssignmentPro; ask your teacher if a wording is unclear.</p>`);
+    <p class="hint lib-src">Arabic and English: Hisnul Muslim (Fortress of the Muslim, hisnmuslim.com). Duas from the Quran use the same verified text as the Quran reader, with the Uzbek translation of Muhammad Sodiq Muhammad Yusuf. Uzbek for the other duas was prepared for AssignmentPro; ask your teacher if a wording is unclear.</p>`);
   const list = $('#d-list', root), inp = $('#d-q', root);
   const draw = () => {
     const q = fold(inp.value.trim());
-    const items = data.items.filter((d) => (cat === 'all' || d.cat === cat) && (!q || [d.title, d.ar, d.tr, d.en, d.uz, d.ref].some((f) => fold(f).includes(q))));
+    const items = data.items.filter((d) => (cat === 'all' || d.cat === cat) && (!q || [d.title, d.ar, d.en, d.uz, d.ref].some((f) => fold(f).includes(q))));
     const cats = data.categories.filter((c) => items.some((d) => d.cat === c.id));
     list.innerHTML = items.length ? cats.map((c) => `<section class="lib-sec"><div class="section-title"><h2>${esc(c.title)}</h2></div><div class="lib-duas">${items.filter((d) => d.cat === c.id).map((d) => duaCard(d, data)).join('')}</div></section>`).join('')
       : `<div class="empty"><div class="art">${icon('target')}</div><h3>No matching duas</h3><p>Try another word.</p></div>`;
@@ -5884,7 +5883,7 @@ document.addEventListener('click', async (e) => {
   try {
     const data = await getJSON('quran/duas.json');
     const d = data.items.find((x) => x.id === b.dataset.copy); if (!d) return;
-    await copyText([d.ar, d.tr, d.en, d.uz, d.ref].filter(Boolean).join('\n\n'));
+    await copyText([d.ar, d.en, d.uz, d.ref].filter(Boolean).join('\n\n'));
     toast('Copied');
   } catch { toast('Could not copy.', 'err'); }
 });
