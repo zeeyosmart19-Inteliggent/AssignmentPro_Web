@@ -5,7 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#2c3c50">
-  <script>try{var t=localStorage.getItem("ap_theme");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";document.documentElement.dataset.theme=t;var p=localStorage.getItem("ap_palette");if(p)document.documentElement.dataset.palette=p}catch(e){document.documentElement.dataset.theme="dark"}</script>
+  <script>try{var t=localStorage.getItem("ap_theme");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";document.documentElement.dataset.theme=t;var p=localStorage.getItem("ap_palette");if(p)document.documentElement.dataset.palette=p;var l=localStorage.getItem("ap_lang");if(l&&l!=="en")document.documentElement.setAttribute("data-i18n-wait","")}catch(e){document.documentElement.dataset.theme="dark"}</script>
   <meta name="description" content="AssignmentPro — create, assign, complete and grade assignments with written and audio answers. Created by ZEEYO.">
   <title>AssignmentPro</title>
   <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjOGI3YmZmIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMjJkM2VlIi8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PHJlY3QgeD0iNCIgeT0iNCIgd2lkdGg9IjU2IiBoZWlnaHQ9IjU2IiByeD0iMTYiIGZpbGw9InVybCgjZykiLz48cmVjdCB4PSI0LjUiIHk9IjQuNSIgd2lkdGg9IjU1IiBoZWlnaHQ9IjU1IiByeD0iMTUuNSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utb3BhY2l0eT0iLjQ1Ii8+PHBhdGggZD0iTTIwIDMzLjVsOCA4IDE2LTE4IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PC9zdmc+Cg==">
@@ -635,6 +635,14 @@ html, body { max-width: 100%; }
 .np-tx em { font-style: normal; font-size: 12px; color: var(--text-3); }
 .np-dot { flex: none; width: 9px; height: 9px; border-radius: 50%; background: #8b7bff; margin-top: 6px; }
 .topbar-m .bell { margin-right: 2px; }
+@media (max-width: 440px) {
+  .topbar-m > .row { gap: 5px !important; }
+  .topbar-m .icon-btn { width: 36px; height: 36px; }
+  .topbar-m .icon-btn svg { width: 17px; height: 17px; }
+  .topbar-m .brand { font-size: 16px; gap: 8px; }
+  .topbar-m .brand-mark { width: 32px; height: 32px; }
+}
+@media (max-width: 370px) { .topbar-m .brand > span { display: none; } }
 @media (max-width: 900px) { .notif-panel { left: 12px; right: 12px; top: 12px; width: auto; } }
 .student-card { display: grid; gap: 14px; align-content: start; }
 .student-card .chip { text-decoration: none; }
@@ -715,7 +723,21 @@ html[data-theme="light"] .topbar-m { background: linear-gradient(180deg, rgba(23
 html[data-theme="light"] .code-xl { color: #3a45c9; }
 html[data-theme="light"] ::selection { background: rgba(110, 100, 255, .3); }
 html[data-theme="light"] .zeeyo { color: var(--text-3); }
-.theme-fab { position: fixed; top: 16px; right: 16px; z-index: 60; }
+.theme-fab { position: fixed; top: 16px; right: 16px; z-index: 60; display: flex; gap: 8px; }
+html[data-i18n-wait] #app { visibility: hidden; }
+.flag { font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; font-size: 18px; line-height: 1; }
+.lang-btn .flag { font-size: 19px; }
+.lang-row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 16px; }
+.lang-pill { display: inline-flex; align-items: center; gap: 7px; padding: 7px 13px 7px 10px; border-radius: 999px; border: 1px solid rgb(var(--ink) / .16); background: rgb(var(--ink) / .06); color: var(--text-2); font-family: inherit; font-weight: 600; font-size: 13.5px; line-height: 1.1; cursor: pointer; transition: background .2s, color .2s, border-color .2s, transform .2s var(--spring); }
+.lang-pill:hover { background: rgb(var(--ink) / .12); color: var(--text); }
+.lang-pill:active { transform: scale(.96); }
+.lang-pill[aria-pressed="true"] { background: var(--violet); border-color: transparent; color: #fff; }
+.lang-pill .flag { font-size: 16px; }
+.lang-menu { position: fixed; z-index: 200; display: grid; gap: 2px; padding: 6px; min-width: 176px; border-radius: 16px; animation: lang-pop .18s var(--spring); }
+.lang-menu button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 12px; border: 0; border-radius: 11px; background: transparent; color: var(--text); font-family: inherit; font-weight: 600; font-size: 14px; line-height: 1.2; text-align: left; cursor: pointer; }
+.lang-menu button:hover, .lang-menu button:focus-visible { background: rgb(var(--ink) / .1); outline: none; }
+.lang-menu button[aria-checked="true"]::after { content: "✓"; margin-left: auto; color: var(--violet); font-weight: 800; }
+@keyframes lang-pop { from { opacity: 0; transform: translateY(-4px) scale(.97); } }
 /* light-theme refinements */
 html[data-theme="light"] .btn-primary { background: var(--accent); color: #fff; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55), 0 10px 26px -12px rgba(80, 90, 230, .7); }
 html[data-theme="light"] .btn-primary:hover { background: var(--accent); filter: brightness(1.06); }
@@ -2162,6 +2184,149 @@ async function storageCheck() { return mode === 'server' ? true : engineStorageC
 Object.assign(__m.backend, { LocalError, isServerMode, initBackend, localRequest, fileURL, attachmentInfo, storageCheck });
 })();
 
+/* ===== i18n.js ===== */
+__m.i18n = {};
+(() => {
+// AssignmentPro — interface languages. The app is written in English; when another language is chosen,
+// every piece of interface text is swapped for its translation as it appears on screen (i18n/<lang>.json).
+// What people write themselves (names, titles, answers, messages) and Quranic text are never translated.
+const LANGS = [
+  { key: 'en', name: 'English', flag: '🇬🇧', locale: 'en' },
+  { key: 'uz', name: 'Oʻzbek', flag: '🇺🇿', locale: 'uz-Latn-UZ' },
+  { key: 'ru', name: 'Русский', flag: '🇷🇺', locale: 'ru-RU' },
+  { key: 'de', name: 'Deutsch', flag: '🇩🇪', locale: 'de-DE' },
+  { key: 'es', name: 'Español', flag: '🇪🇸', locale: 'es-ES' },
+];
+let lang = 'en';
+try { const l = localStorage.getItem('ap_lang'); if (LANGS.some((x) => x.key === l)) lang = l; } catch { /* ignore */ }
+const current = LANGS.find((x) => x.key === lang);
+const locale = lang === 'en' ? undefined : current.locale;
+document.documentElement.lang = lang;
+
+const SKIP = 'script,style,textarea,pre,code,[contenteditable="true"],[contenteditable=""],[translate="no"],.notranslate,.q-ar,.q-en,.q-uz,.q-basmala,.bubble .bt';
+const ATTRS = ['placeholder', 'title', 'aria-label'];
+const exact = new Map();
+const patterns = [];
+const written = new WeakMap(); // node -> text we wrote, so our own edits are not re-translated
+const plural = new Intl.PluralRules(locale || 'en');
+const CATS = lang === 'ru' ? ['one', 'few', 'many'] : ['one', 'other'];
+const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const TOKEN_RE = { n: '(\\d[\\d,.\\s]*\\d|\\d)', s: '(s?)', d: '(.*\\d.*)', x: '(.+?)' };
+
+function compile(key, val) {
+  const names = [];
+  const re = key.split(/(\{[nsxd]\d?\})/).map((part) => {
+    const m = /^\{([nsxd])(\d?)\}$/.exec(part);
+    if (!m) return esc(part);
+    names.push(m[1] + m[2]);
+    return TOKEN_RE[m[1]];
+  }).join('');
+  patterns.push({ re: new RegExp(`^${re}$`), names, val, fixed: key.replace(/\{[nsxd]\d?\}/g, '').length });
+}
+function fill(p, m, depth) {
+  const vals = {};
+  p.names.forEach((n, i) => { vals[n] = n[0] === 'x' || n[0] === 'd' ? (tr(m[i + 1], depth + 1) ?? m[i + 1]) : m[i + 1]; });
+  return p.val.replace(/\{([a-z]\d?)(?:\|([^}]*))?\}/g, (all, name, forms) => {
+    if (!(name in vals)) return all;
+    if (forms == null) return vals[name];
+    const list = forms.split('|');
+    const i = CATS.indexOf(plural.select(Number(String(vals[name]).replace(/[^\d.]/g, ''))));
+    return list[Math.min(i < 0 ? list.length - 1 : i, list.length - 1)];
+  });
+}
+/** Translates one piece of interface text, or returns null when there is no translation. */
+function tr(text, depth = 0) {
+  if (!exact.size) return null;
+  const k = text.replace(/\s+/g, ' ').trim();
+  if (!k || !/[A-Za-z]/.test(k)) return null;
+  const hit = exact.get(k);
+  if (hit != null) return hit;
+  if (depth > 2 || k.length > 400) return null;
+  for (const p of patterns) { const m = p.re.exec(k); if (m) return fill(p, m, depth); }
+  return null;
+}
+const skipped = (el) => !el || !!el.closest(SKIP);
+function doText(node) {
+  if (written.get(node) === node.data) return;
+  const t = tr(node.data);
+  if (t != null) {
+    const lead = /^\s*/.exec(node.data)[0], trail = /\s*$/.exec(node.data)[0];
+    node.data = lead + t + trail;
+  }
+  written.set(node, node.data);
+}
+function doAttrs(el) {
+  let mem = written.get(el);
+  for (const a of ATTRS) {
+    const v = el.getAttribute(a);
+    if (!v || (mem && mem[a] === v)) continue;
+    const t = tr(v);
+    if (t != null) el.setAttribute(a, t);
+    (mem || (mem = {}))[a] = el.getAttribute(a);
+  }
+  if (mem) written.set(el, mem);
+}
+function walk(root) {
+  if (root.nodeType === 3) { if (!skipped(root.parentElement)) doText(root); return; }
+  if (root.nodeType !== 1 || skipped(root)) return;
+  doAttrs(root);
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, {
+    acceptNode: (n) => (n.nodeType === 1 && n.matches(SKIP) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT),
+  });
+  let n;
+  while ((n = w.nextNode())) { if (n.nodeType === 3) doText(n); else doAttrs(n); }
+}
+function start(dict) {
+  for (const [k, v] of Object.entries(dict)) { if (/\{[nsxd]\d?\}/.test(k)) compile(k, v); else exact.set(k, v); }
+  patterns.sort((a, b) => b.fixed - a.fixed); // most specific wording first: "Due in {x}" before "Due {d}"
+  walk(document.documentElement);
+  new MutationObserver((muts) => {
+    for (const m of muts) {
+      if (m.type === 'childList') m.addedNodes.forEach(walk);
+      else if (m.type === 'characterData') { if (!skipped(m.target.parentElement)) doText(m.target); }
+      else if (!skipped(m.target)) doAttrs(m.target);
+    }
+  }).observe(document.documentElement, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTRS });
+}
+/** Resolves once the chosen language is ready (immediately for English). */
+const ready = lang === 'en' ? Promise.resolve() : fetch(`i18n/${lang}.json`, { cache: 'no-cache' })
+  .then((r) => (r.ok ? r.json() : {}))
+  .then(start)
+  .catch(() => { /* stay in English if the file can't be loaded */ })
+  .finally(() => document.documentElement.removeAttribute('data-i18n-wait'));
+setTimeout(() => document.documentElement.removeAttribute('data-i18n-wait'), 2500);
+
+function setLang(k) {
+  if (k === lang || !LANGS.some((x) => x.key === k)) return;
+  try { localStorage.setItem('ap_lang', k); } catch { /* ignore */ }
+  location.reload();
+}
+const langButtons = () => `<div class="lang-row" role="group" aria-label="Language" translate="no">${LANGS.map((l) => `<button type="button" class="lang-pill" data-lang-pick="${l.key}" aria-pressed="${l.key === lang}" lang="${l.key}"><span class="flag">${l.flag}</span>${l.name}</button>`).join('')}</div>`;
+const langMenuButton = () => `<button type="button" class="icon-btn lang-btn" data-lang-menu aria-haspopup="menu" aria-label="Language · ${current.name}" title="${current.name}" translate="no"><span class="flag">${current.flag}</span></button>`;
+function closeMenu() { document.querySelector('.lang-menu')?.remove(); }
+document.addEventListener('click', (e) => {
+  const pick = e.target.closest('[data-lang-pick]');
+  if (pick) { setLang(pick.dataset.langPick); return; }
+  const btn = e.target.closest('[data-lang-menu]');
+  if (!btn) { if (!e.target.closest('.lang-menu')) closeMenu(); return; }
+  if (document.querySelector('.lang-menu')) { closeMenu(); return; }
+  const menu = document.createElement('div');
+  menu.className = 'lang-menu glass'; menu.setAttribute('role', 'menu'); menu.setAttribute('translate', 'no');
+  menu.innerHTML = LANGS.map((l) => `<button type="button" role="menuitemradio" aria-checked="${l.key === lang}" data-lang-pick="${l.key}" lang="${l.key}"><span class="flag">${l.flag}</span>${l.name}</button>`).join('');
+  document.body.append(menu);
+  const r = btn.getBoundingClientRect(), mw = menu.offsetWidth, mh = menu.offsetHeight;
+  const left = Math.max(8, Math.min(r.left + r.width / 2 - mw / 2, innerWidth - mw - 8));
+  const top = r.bottom + 8 + mh < innerHeight ? r.bottom + 8 : Math.max(8, r.top - mh - 8);
+  menu.style.left = `${left}px`; menu.style.top = `${top}px`;
+  menu.querySelector('[aria-checked="true"]')?.focus();
+});
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenu(); });
+addEventListener('resize', closeMenu);
+addEventListener('hashchange', closeMenu);
+
+Object.assign(__m.i18n, { LANGS, lang, locale, ready, tr, setLang, langButtons, langMenuButton });
+})();
+
 /* ===== core.js ===== */
 __m.core = {};
 (() => {
@@ -2244,7 +2409,7 @@ function icon(name, cls = '') {
   return `<svg class="${cls}" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[name] || ''}</svg>`;
 }
 const brandMark = () => `<span class="brand-mark">${icon('check')}</span>`;
-const brandHTML = (href = '#/') => `<a class="brand" href="${href}">${brandMark()}<span>Assignment<b>Pro</b></span></a>`;
+const brandHTML = (href = '#/') => `<a class="brand" href="${href}" translate="no">${brandMark()}<span>Assignment<b>Pro</b></span></a>`;
 const zeeyo = () => `<div class="zeeyo">Created by <b>ZEEYO</b></div>`;
 
 /* ---------------- API client ---------------- */
@@ -2278,8 +2443,8 @@ const STATUS = {
   late: { label: 'Overdue' },
 };
 const chip = (status, label) => `<span class="chip st-${status}">${esc(label || STATUS[status]?.label || status)}</span>`;
-const dtf = new Intl.DateTimeFormat(undefined, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
-const df = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+const dtf = new Intl.DateTimeFormat(__m.i18n.locale, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+const df = new Intl.DateTimeFormat(__m.i18n.locale, { month: 'short', day: 'numeric', year: 'numeric' });
 const fmtDateTime = (ms) => (ms ? dtf.format(new Date(ms)) : '—');
 const fmtDate = (ms) => (ms ? df.format(new Date(ms)) : '—');
 function timeAgo(ms) {
@@ -3349,7 +3514,7 @@ function editable(a, sub, alive) {
     if (!stateEl) return;
     stateEl.classList.toggle('saving', saving || (dirty.size > 0 && !saveErr) || uploads.length > 0);
     stateEl.classList.toggle('error', saveErr);
-    stateEl.lastElementChild.textContent = saveErr ? 'Offline — retrying' : uploads.length ? 'Uploading audio…' : saving || dirty.size ? 'Saving…' : `Saved ${lastSaved ? new Date(lastSaved).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : ''}`;
+    stateEl.lastElementChild.textContent = saveErr ? 'Offline — retrying' : uploads.length ? 'Uploading audio…' : saving || dirty.size ? 'Saving…' : `Saved ${lastSaved ? new Date(lastSaved).toLocaleTimeString(__m.i18n.locale, { hour: 'numeric', minute: '2-digit' }) : ''}`;
   }
   function scheduleSave() { paintSave(); clearTimeout(saveTimer); saveTimer = setTimeout(save, 900); }
   async function save() {
@@ -4607,8 +4772,8 @@ async function messagesView({ id }) {
     const near = body.scrollHeight - body.scrollTop - body.clientHeight < 80;
     let lastDay = '';
     body.innerHTML = msgs.length ? msgs.map((m) => {
-      const day = new Date(m.createdAt).toDateString(); const sep = day !== lastDay ? `<div class="mt-day">${new Date(m.createdAt).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' })}</div>` : ''; lastDay = day;
-      return `${sep}<div class="bubble ${m.mine ? 'mine' : ''}"><div class="bt">${esc(m.body).replace(/\n/g, '<br>')}</div><div class="bm">${new Date(m.createdAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}${m.mine ? (m.read ? ' · Seen' : '') : ''}</div></div>`;
+      const day = new Date(m.createdAt).toDateString(); const sep = day !== lastDay ? `<div class="mt-day">${new Date(m.createdAt).toLocaleDateString(__m.i18n.locale, { weekday: 'short', month: 'short', day: 'numeric' })}</div>` : ''; lastDay = day;
+      return `${sep}<div class="bubble ${m.mine ? 'mine' : ''}"><div class="bt">${esc(m.body).replace(/\n/g, '<br>')}</div><div class="bm">${new Date(m.createdAt).toLocaleTimeString(__m.i18n.locale, { hour: 'numeric', minute: '2-digit' })}${m.mine ? (m.read ? ' · Seen' : '') : ''}</div></div>`;
     }).join('') : `<div class="empty" style="margin:auto"><h3 style="font-size:16px">Say hello</h3><p>Send the first message to ${esc(person ? person.name : 'them')}.</p></div>`;
     if (near || force) body.scrollTop = body.scrollHeight;
     const form = $('#mt-form', threadEl); if (form && !canMsg) { form.hidden = true; }
@@ -5304,6 +5469,7 @@ Object.assign(__m.app, { homeFor, shell, refreshBadges, guard, logout });
 const { $, $$, esc, icon, api, state, addRoute, handleRoute, navigate, query, toast, avatar, brandHTML, zeeyo, initGlassLight, setSessionLostHandler, confirmDialog, viewAlive, onSubmit, initRouter, routeHash, themeButton, setTheme, currentTheme, paletteSwatches, paletteCycleButton } = __m.core;
 const { fileURL, attachmentInfo, storageCheck, initBackend, isServerMode } = __m.backend;
 const { socialLogin, PROVIDERS } = __m.oauth;
+const { langButtons, langMenuButton } = __m.i18n;
 const { registerMessageRoutes, ensurePolling, stopPolling, bindBell } = __m.social;
 const { registerStudentRoutes } = __m.student;
 const { registerTeacherRoutes } = __m.teacher;
@@ -5349,13 +5515,13 @@ function shell(active) {
         </nav>
         <div class="sidebar-foot">
           <a class="user-chip" href="#/settings">${avatar(u.name)}<div class="meta"><div class="name">${esc(u.name)}</div><div class="role">${u.role}</div></div></a>
-          <div class="row" style="gap:6px;margin-top:8px"><span style="flex:1"></span>${themeButton()}</div>
+          <div class="row" style="gap:6px;margin-top:8px"><span style="flex:1"></span>${langMenuButton()}${themeButton()}</div>
           ${paletteSwatches()}
           ${zeeyo()}
         </div>
       </div></aside>
       <div class="main">
-        <header class="topbar-m">${brandHTML(homeFor(u))}<span class="row" style="gap:8px">${paletteCycleButton()}${themeButton()}<button type="button" class="icon-btn bell" data-bell aria-label="Notifications">${icon('bell')}<span class="bell-badge" data-bell-badge hidden></span></button><a href="#/settings" aria-label="Account">${avatar(u.name, 'sm')}</a></span></header>
+        <header class="topbar-m">${brandHTML(homeFor(u))}<span class="row" style="gap:8px">${langMenuButton()}${paletteCycleButton()}${themeButton()}<button type="button" class="icon-btn bell" data-bell aria-label="Notifications">${icon('bell')}<span class="bell-badge" data-bell-badge hidden></span></button><a href="#/settings" aria-label="Account">${avatar(u.name, 'sm')}</a></span></header>
         <main id="view"></main>
       </div>
       <nav class="tabbar glass" aria-label="Main">
@@ -5400,7 +5566,7 @@ function guard(role, fn) {
 /* ---------------- Welcome ---------------- */
 function landingView() {
   if (state.user) { navigate(homeFor(state.user), { replace: true }); return; }
-  $('#app').innerHTML = `<div class="auth"><span class="theme-fab">${themeButton()}</span>
+  $('#app').innerHTML = `<div class="auth"><span class="theme-fab">${langMenuButton()}${themeButton()}</span>
     <section class="hero">
       ${brandHTML('#/')}
       <h1>Assignments that feel <em>effortless</em>.</h1>
@@ -5421,6 +5587,7 @@ function landingView() {
         <a class="btn btn-lg btn-block" href="#/register">Sign up</a>
       </div>
       <p class="hint" style="margin-top:16px">Student or teacher — you choose on the next page.</p>
+      ${langButtons()}
     </section>
   </div>`;
 }
@@ -5435,7 +5602,7 @@ function authView(mode) {
   const next = qs.get('next') || '';
   const reg = mode === 'register';
   $('#app').innerHTML = `<div class="auth auth-solo">
-    <a class="back-link" href="#/">← Back</a><span class="theme-fab">${themeButton()}</span>
+    <a class="back-link" href="#/">← Back</a><span class="theme-fab">${langMenuButton()}${themeButton()}</span>
     <div class="solo-brand">${brandHTML('#/')}</div>
     <section class="auth-card glass">
       <div class="segmented" role="group" aria-label="Account type">
@@ -5457,6 +5624,7 @@ function authView(mode) {
       <div class="or-sep"><span>or continue with</span></div>
       <div class="social-grid">${PROVIDERS.map((p) => `<button type="button" class="btn social-btn" data-social="${p.key}">${p.svg}<span>${p.label}</span></button>`).join('')}</div>
       ${reg ? '' : '<p class="hint" style="text-align:center;margin-top:14px">Accounts are saved in this browser. Sign in with the same browser you used to create your account.</p>'}
+      ${langButtons()}
       <p class="auth-switch">${reg ? 'Already have an account? <a href="#/login" data-switch>Sign in</a>' : 'New to AssignmentPro? <a href="#/register" data-switch>Create an account</a>'}</p>
     </section>
     <div class="solo-foot">${zeeyo()}</div>
@@ -5541,7 +5709,7 @@ async function settingsView() {
     <div class="page-head"><div><div class="eyebrow">${icon('settings')} Account</div><h1>Account settings</h1><p class="sub">Manage your profile, password and sessions.</p></div></div>
     <div class="grid grid-2">
       <section class="glass panel form-grid">
-        <div class="row">${avatar(u.name, 'lg')}<div><h3 style="font-size:19px">${esc(u.name)}</h3><div class="muted small" style="text-transform:capitalize">${u.role} · ${esc(u.email)}</div></div></div>
+        <div class="row">${avatar(u.name, 'lg')}<div><h3 style="font-size:19px">${esc(u.name)}</h3><div class="muted small">${u.role === 'teacher' ? 'Teacher' : 'Student'} · ${esc(u.email)}</div></div></div>
         <hr class="divider">
         <form class="form-grid" id="profile-form">
           <div class="field"><label for="s-name">Full name</label><input class="input" id="s-name" name="name" value="${esc(u.name)}" maxlength="80" required></div>
@@ -5561,6 +5729,11 @@ async function settingsView() {
       <section class="glass panel form-grid">
         <h3 style="font-size:18px">Account type</h3>
         <p class="muted">This is a <b style="text-transform:capitalize">${u.role}</b> account. The account type is set when the account is created and cannot be changed.</p>
+      </section>
+      <section class="glass panel form-grid">
+        <h3 style="font-size:18px">Language</h3>
+        <p class="muted">The whole app is shown in the language you pick. Your classes, assignments and messages stay as they were written.</p>
+        ${langButtons()}
       </section>
       <section class="glass panel form-grid">
         <h3 style="font-size:18px">Sessions</h3>
@@ -5665,6 +5838,7 @@ function storageBlockedView() {
   initGlassLight();
   await initBackend();
   if (!(await storageCheck())) { storageBlockedView(); return; }
+  await __m.i18n.ready;
   try { state.user = (await api('GET', '/api/me')).user; } catch { state.user = null; }
   initRouter();
 })();

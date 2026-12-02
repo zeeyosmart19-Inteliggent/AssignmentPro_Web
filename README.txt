@@ -43,6 +43,13 @@ DEPLOY ON RAILWAY (shared Postgres database)
   See RAILWAY.md for the step-by-step guide. Files: Dockerfile, railway.json, pg-api.mjs.
   Set DATABASE_URL (reference to Railway's Postgres) and the server stores everything there.
 
+LANGUAGES
+  English, Oʻzbek, Русский, Deutsch and Español. Pick one with the flag button (sidebar or top bar),
+  the buttons under the sign-in card, or Account → Language. The choice is remembered per browser.
+  Translations live in i18n/src/*.mjs; after editing them run:  node i18n/build.mjs
+  (this writes i18n/uz.json, ru.json, de.json, es.json, which the server sends to the browser).
+  Names, titles, answers, messages and the Quran text itself are never translated.
+
 LEARN QURAN
   A separate section for teachers and students (sidebar: "Learn Quran"). Quran assignments,
   submissions and reading/memorization progress are stored apart from regular assignments and grades.
