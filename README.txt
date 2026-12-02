@@ -44,11 +44,41 @@ DEPLOY ON RAILWAY (shared Postgres database)
   Set DATABASE_URL (reference to Railway's Postgres) and the server stores everything there.
 
 LANGUAGES
-  English, Oʻzbek, Русский, Deutsch and Español. Pick one with the flag button (sidebar or top bar),
-  the buttons under the sign-in card, or Account → Language. The choice is remembered per browser.
-  Translations live in i18n/src/*.mjs; after editing them run:  node i18n/build.mjs
-  (this writes i18n/uz.json, ru.json, de.json, es.json, which the server sends to the browser).
+  English, Oʻzbek, Русский, Deutsch, Español and العربية (Arabic, shown right-to-left). Pick one with
+  the flag button (sidebar or top bar), the buttons under the sign-in card, or Account → Language.
+  The choice is remembered per browser.
+  Translations live in i18n/src/*.mjs (Uzbek, Russian, German, Spanish) and i18n/ar/*.mjs (Arabic);
+  after editing them run:  node i18n/build.mjs   (it refuses to finish if any phrase lacks Arabic,
+  and writes i18n/uz.json, ru.json, de.json, es.json, ar.json, which the server sends to the browser).
   Names, titles, answers, messages and the Quran text itself are never translated.
+
+ACCOUNTS: STUDENT, TEACHER, PARENT
+  The account type is chosen at sign-up (email or Google) and cannot be changed later.
+  Parents: a student opens Account → Parent access and gives the 8-character parent code to a parent.
+  The parent signs up as "Parent", enters the code, and sees that child's report card (every grade
+  in every assignment, teacher feedback, missing work, Quran progress) and gets a notification when
+  work is graded. Parents cannot see messages or open class pages. Students can remove a parent or
+  make a new code at any time.
+
+REPORT CARDS
+  Students: sidebar → Grades (or "My grades" on the dashboard). Teachers: Students → a student →
+  Report card. Each one can be printed or saved as PDF.
+
+VOICE MESSAGES
+  Teachers can record a voice message (up to 5 minutes) in Messages with the microphone button
+  next to Send. Students play it in the chat. Needs https:// (or localhost) for the microphone.
+
+LIBRARY (KUTUBXONA)
+  Sidebar (computer) and bottom bar (phone/tablet) → Library: the Quran, the 99 Names of Allah and
+  Duas & adhkar, each with Arabic, English and Uzbek.
+    quran/names.json - 99 Names: Arabic, transliteration and English meanings from the AlAdhan API
+                       (api.aladhan.com/v1/asmaAlHusna), spelling typos corrected; Uzbek meanings
+                       prepared for AssignmentPro.
+    quran/duas.json  - Arabic, transliteration and English from Hisnul Muslim (hisnmuslim.com);
+                       Quranic duas use the same verified Quran files as the reader (with the Uzbek
+                       translation of Muhammad Sodiq Muhammad Yusuf). Uzbek for the other duas was
+                       prepared for AssignmentPro. Every Arabic/English line was checked word-for-word
+                       against its source when the file was built.
 
 LEARN QURAN
   A separate section for teachers and students (sidebar: "Learn Quran"). Quran assignments,

@@ -62,6 +62,7 @@ const EMPTY = () => ({
   version: 1, seq: {}, users: [], sessions: [], classes: [], enrollments: [], assignments: [], assignmentStudents: [],
   questions: [], attachments: [], submissions: [], answers: [], recordings: [], notifications: [], messages: [],
   quranAssignments: [], quranAssignmentStudents: [], quranSubmissions: [], quranProgress: [],
+  parentLinks: [],
 });
 let db = EMPTY();
 async function load() {
@@ -183,8 +184,9 @@ async function currentUser() {
 const rolesOf = (u) => (u.roles && u.roles.length ? u.roles : [u.role]);
 const publicUser = (u) => ({ id: u.id, role: u.role, roles: rolesOf(u), name: u.name, email: u.email, createdAt: u.createdAt });
 /** Account type (student or teacher) is fixed when the account is created and can never be switched. */
+const ROLE_NAME = { student: 'Student', teacher: 'Teacher', parent: 'Parent' };
 function wrongRole(u, role) {
-  if ((role === 'student' || role === 'teacher') && role !== u.role) fail(403, `This is a ${u.role} account. Choose “${u.role === 'teacher' ? 'Teacher' : 'Student'}” to sign in.`);
+  if (ROLE_NAME[role] && role !== u.role) fail(403, `This is a ${u.role} account. Choose “${ROLE_NAME[u.role] || 'Student'}” to sign in.`);
 }
 /* notifications */
 function notify(userId, role, type, title, body, link) {
@@ -290,12 +292,12 @@ const routes = [];
 function route(method, pattern, handler, opts = {}) {
   const keys = [];
   const re = new RegExp('^' + pattern.replace(/:(\w+)/g, (_, k) => { keys.push(k); return '([^/]+)'; }) + '$');
-  routes.push({ method, re, keys, handler, auth: opts.auth !== false, role: opts.role, write: method !== 'GET' });
+  routes.push({ method, pattern, re, keys, handler, auth: opts.auth !== false, role: opts.role, parent: !!opts.parent, write: method !== 'GET' });
 }
 
 route('POST', '/api/auth/register', async ({ body: b }) => {
   rateLimit('reg', 20, 15 * 60000);
-  const role = b.role === 'teacher' ? 'teacher' : b.role === 'student' ? 'student' : fail(400, 'Choose Student or Teacher.');
+  const role = ROLE_NAME[b.role] ? b.role : fail(400, 'Choose Student, Teacher or Parent.');
   const name = str(b.name, { min: 2, max: 80, field: 'Name' });
   const email = str(b.email, { min: 3, max: 160, field: 'Email' }).toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) fail(400, 'Enter a valid email address.');
@@ -342,7 +344,7 @@ route('POST', '/api/auth/oauth', async ({ body: b }) => {
   if (!u && email) u = db.users.find((x) => x.email === email);
   if (u) { wrongRole(u, b.role); u.oauth = { ...(u.oauth || {}), [provider]: pid }; }
   else {
-    const role = b.role === 'teacher' ? 'teacher' : 'student';
+    const role = ROLE_NAME[b.role] ? b.role : 'student';
     const name = String(b.name || '').trim().slice(0, 80) || (email ? email.split('@')[0] : 'New user');
     u = { id: nextId('users'), role, name: name.length < 2 ? name + ' ' : name, email: email || `${provider}-${pid}@users.assignmentpro.local`, passHash: null, roles: [role], oauth: { [provider]: pid }, createdAt: now() };
     db.users.push(u);
@@ -708,7 +710,9 @@ route('POST', '/api/submissions/:id/grade', async ({ user, params, body: b }) =>
   if (!Number.isInteger(score) || score < 0 || score > 100) fail(400, 'Score must be a whole number from 0 to 100.');
   const t = now();
   Object.assign(sub, { status: 'graded', score, feedback: typeof b.feedback === 'string' ? b.feedback.trim().slice(0, 10000) : '', gradedAt: t, updatedAt: t });
-  { const a = byId('assignments', sub.assignmentId); notify(sub.studentId, 'student', 'graded', `Graded: ${a ? a.title : 'Assignment'}`, `You scored ${score}/100${sub.feedback ? ' — feedback added' : ''}`, `#/work/${sub.assignmentId}`); }
+  { const a = byId('assignments', sub.assignmentId); notify(sub.studentId, 'student', 'graded', `Graded: ${a ? a.title : 'Assignment'}`, `You scored ${score}/100${sub.feedback ? ' — feedback added' : ''}`, `#/work/${sub.assignmentId}`);
+    const st = userById(sub.studentId);
+    for (const l of db.parentLinks.filter((x) => x.studentId === sub.studentId)) notify(l.parentId, 'parent', 'graded', `${st ? st.name : 'Your child'} was graded: ${a ? a.title : 'Assignment'}`, `Score ${score}/100`, `#/p/child/${sub.studentId}`); }
   return { submission: mapSubmission(sub) };
 }, { role: 'teacher' });
 route('GET', '/api/teacher/overview', async ({ user }) => {
@@ -755,7 +759,7 @@ route('GET', '/api/messages/contacts', async ({ user }) => {
       ...db.classes.filter((c) => c.teacherId === id && enrolled(c.id, user.id)).map((c) => c.name),
     ])];
     const asTeacher = db.classes.some((c) => c.teacherId === id && enrolled(c.id, user.id));
-    return { id, name: u.name, label: asTeacher ? 'Teacher' : 'Student', classes: shared, last: last ? { body: last.body.slice(0, 120), mine: last.fromId === user.id, at: last.createdAt } : null, unread: thread.filter((m) => m.toId === user.id && !m.readAt).length, canMessage: contactIds(user.id).has(id) };
+    return { id, name: u.name, label: asTeacher ? 'Teacher' : 'Student', classes: shared, last: last ? { body: last.voice ? '' : last.body.slice(0, 120), voice: !!last.voice, mine: last.fromId === user.id, at: last.createdAt } : null, unread: thread.filter((m) => m.toId === user.id && !m.readAt).length, canMessage: contactIds(user.id).has(id) };
   }).filter(Boolean);
   list.sort((a, b) => (b.last ? b.last.at : 0) - (a.last ? a.last.at : 0) || a.name.localeCompare(b.name));
   return { contacts: list, unread: unreadMessages(user.id) };
@@ -767,7 +771,7 @@ route('GET', '/api/messages/:id', async ({ user, params }) => {
   const t = now();
   for (const m of thread) if (m.toId === user.id && !m.readAt) m.readAt = t;
   for (const n of db.notifications) if (n.userId === user.id && n.type === 'message' && n.link === `#/messages/${id}`) n.read = true;
-  return { person: { id, name: other.name }, canMessage: contactIds(user.id).has(id), messages: thread.slice(-200).map((m) => ({ id: m.id, mine: m.fromId === user.id, body: m.body, createdAt: m.createdAt, read: !!m.readAt })) };
+  return { person: { id, name: other.name }, canMessage: contactIds(user.id).has(id), messages: thread.slice(-200).map(mapMessage(user)) };
 });
 route('POST', '/api/messages/:id', async ({ user, params, body: b }) => {
   rateLimit('msg:' + user.id, 120, 60000);
@@ -778,8 +782,31 @@ route('POST', '/api/messages/:id', async ({ user, params, body: b }) => {
   db.messages.push(m);
   const link = `#/messages/${user.id}`;
   if (!db.notifications.some((n) => n.userId === id && n.type === 'message' && n.link === link && !n.read)) notify(id, 'any', 'message', `New message from ${user.name}`, text.slice(0, 90), link);
-  return { message: { id: m.id, mine: true, body: m.body, createdAt: m.createdAt, read: false } };
+  return { message: mapMessage(user)(m) };
 });
+/* voice messages: teachers can record instead of typing */
+const MAX_VOICE_SEC = 5 * 60;
+route('POST', '/api/messages/:id/voice', async ({ user, params, blob, headers }) => {
+  rateLimit('msg:' + user.id, 120, 60000);
+  const id = intId(params.id); if (!userById(id)) fail(404, 'Person not found.');
+  if (!contactIds(user.id).has(id)) fail(403, 'You can only message people in your classes.');
+  let mime = String(headers['Content-Type'] || blob?.type || '').split(';')[0].trim().toLowerCase();
+  if (mime === 'video/webm') mime = 'audio/webm';
+  if (!/^audio\/(webm|ogg|mp4|mpeg|aac|wav|x-m4a|m4a)$/.test(mime)) fail(415, 'Unsupported audio format.');
+  if (!blob || !blob.size) fail(400, 'Empty recording.');
+  if (blob.size > MAX_AUDIO) fail(413, 'Recording is too large.');
+  const duration = Math.max(0, Math.min(MAX_VOICE_SEC + 5, Number(headers['X-Duration']) || 0));
+  const fileKey = 'v' + randHex(16);
+  try { await idbPut('files', fileKey, new Blob([blob], { type: mime })); } catch { fail(507, 'Your browser storage is full. Free some space and try again.'); }
+  const m = { id: nextId('messages'), fromId: user.id, toId: id, body: '', voice: { fileKey, mime, size: blob.size, duration }, createdAt: now(), readAt: null };
+  db.messages.push(m);
+  const link = `#/messages/${user.id}`;
+  if (!db.notifications.some((n) => n.userId === id && n.type === 'message' && n.link === link && !n.read)) notify(id, 'any', 'message', `New message from ${user.name}`, 'Voice message', link);
+  return { message: mapMessage(user)(m) };
+}, { role: 'teacher' });
+function mapMessage(user) {
+  return (m) => ({ id: m.id, mine: m.fromId === user.id, body: m.body, voice: m.voice ? { duration: m.voice.duration } : null, createdAt: m.createdAt, read: !!m.readAt });
+}
 
 /* teacher: all students across my classes */
 route('GET', '/api/teacher/students', async ({ user }) => {
@@ -1066,6 +1093,8 @@ export function localRequest(method, url, { body, blob, headers = {}, ctx } = {}
     const user = await currentUser();
     if (r.auth && !user) fail(401, 'Please sign in.');
     if (r.role && user.role !== r.role) fail(403, 'You do not have access to this.');
+    // Parent accounts only reach their own pages (children's reports, notifications, their account, the Quran reader).
+    if (user && user.role === 'parent' && r.auth && !r.parent && !PARENT_OK.has(`${r.method} ${r.pattern}`)) fail(403, 'You do not have access to this.');
     const after = [];
     const snapshot = JSON.stringify(db);
     let data;
@@ -1098,11 +1127,110 @@ export async function fileURL(kind, id) {
   urlCache.set(key, url);
   return url;
 }
+/* ---------------- report cards (every grade in every assignment) ---------------- */
+function gradeReport(sid) {
+  const st = userById(sid); if (!st || st.role !== 'student') fail(404, 'Student not found.');
+  const t = now();
+  const classes = db.enrollments.filter((e) => e.studentId === sid).map((e) => byId('classes', e.classId)).filter(Boolean).map((c) => {
+    const teacher = userById(c.teacherId);
+    const items = db.assignments.filter((a) => a.classId === c.id && canStudentSee(a, sid)).sort((a, b) => (a.dueAt || a.publishedAt || 0) - (b.dueAt || b.publishedAt || 0)).map((a) => {
+      const s = subFor(a.id, sid);
+      const status = s ? s.status : 'not_started';
+      const open = status === 'not_started' || status === 'in_progress';
+      return { id: a.id, title: a.title, dueAt: a.dueAt || null, status, score: s?.score ?? null, feedback: s?.feedback || '', submittedAt: s?.submittedAt || null, gradedAt: s?.gradedAt || null,
+        late: !!(a.dueAt && ((s && s.submittedAt && s.submittedAt > a.dueAt) || (open && t > a.dueAt))), missing: !!(open && a.dueAt && t > a.dueAt), submissionId: s?.id || null };
+    });
+    const graded = items.filter((x) => x.status === 'graded');
+    return { id: c.id, name: c.name, subject: c.subject || '', teacher: teacher ? teacher.name : '', teacherId: c.teacherId, avg: avg(graded.map((x) => x.score)), graded: graded.length, total: items.length, assignments: items };
+  }).sort(sortByName);
+  const all = classes.flatMap((c) => c.assignments);
+  const graded = all.filter((x) => x.status === 'graded');
+  const qs = quranSummary(quranProgressOf(sid, false));
+  const qa = db.quranAssignments.filter((a) => canStudentSeeQ(a, sid)).map((a) => { const s = qSubFor(a.id, sid); return { id: a.id, title: a.title, type: a.type, status: s ? s.status : 'not_started', dueAt: a.dueAt || null }; });
+  return {
+    student: { id: st.id, name: st.name, email: st.email },
+    generatedAt: t,
+    overall: { avg: avg(graded.map((x) => x.score)), assigned: all.length, graded: graded.length, turnedIn: all.filter((x) => x.status === 'submitted' || x.status === 'graded').length,
+      missing: all.filter((x) => x.missing).length, late: all.filter((x) => x.late).length, best: graded.length ? Math.max(...graded.map((x) => x.score)) : null, lowest: graded.length ? Math.min(...graded.map((x) => x.score)) : null },
+    classes,
+    quran: { read: qs.read.total, memorized: qs.memorized.total, surahsRead: qs.read.surahsComplete, surahsMemorized: qs.memorized.surahsComplete, total: qs.totalAyahs,
+      assignments: qa.length, done: qa.filter((x) => x.status === 'completed' || x.status === 'approved').length, approved: qa.filter((x) => x.status === 'approved').length },
+  };
+}
+route('GET', '/api/report/me', async ({ user }) => gradeReport(user.id), { role: 'student' });
+route('GET', '/api/report/students/:id', async ({ user, params }) => {
+  const sid = intId(params.id);
+  if (!db.classes.some((c) => c.teacherId === user.id && enrolled(c.id, sid))) fail(404, 'Student not found.');
+  const r = gradeReport(sid);
+  r.parents = db.parentLinks.filter((l) => l.studentId === sid).map((l) => userById(l.parentId)).filter(Boolean).map((u) => ({ name: u.name, email: u.email }));
+  return r;
+}, { role: 'teacher' });
+
+/* ---------------- parents ---------------- */
+const PARENT_OK = new Set(['POST /api/auth/logout-all', 'GET /api/me', 'PATCH /api/me', 'POST /api/me/password', 'GET /api/notifications', 'POST /api/notifications/read',
+  'GET /api/quran/progress', 'POST /api/quran/progress', 'GET /api/quran/progress/:surah', 'GET /api/quran/assignments']);
+const MAX_CHILDREN = 10;
+const PARENT_CODE_RE = /^[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$/;
+function newParentCode() {
+  const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  for (;;) {
+    const b = crypto.getRandomValues(new Uint8Array(8)); let c = '';
+    for (let i = 0; i < 8; i++) { c += A[b[i] % A.length]; if (i === 3) c += '-'; }
+    if (!db.users.some((u) => u.parentCode === c)) return c;
+  }
+}
+const parentsOf = (sid) => db.parentLinks.filter((l) => l.studentId === sid).map((l) => ({ link: l, u: userById(l.parentId) })).filter((x) => x.u);
+route('GET', '/api/me/parent-code', async ({ user }) => {
+  const u = userById(user.id); if (!u.parentCode) u.parentCode = newParentCode();
+  return { code: u.parentCode, parents: parentsOf(u.id).map(({ link, u: p }) => ({ id: p.id, name: p.name, email: p.email, linkedAt: link.linkedAt })) };
+}, { role: 'student' });
+route('POST', '/api/me/parent-code/regenerate', async ({ user }) => { const u = userById(user.id); u.parentCode = newParentCode(); return { code: u.parentCode }; }, { role: 'student' });
+route('DELETE', '/api/me/parents/:id', async ({ user, params }) => {
+  const pid = intId(params.id); const before = db.parentLinks.length;
+  db.parentLinks = db.parentLinks.filter((l) => !(l.studentId === user.id && l.parentId === pid));
+  if (db.parentLinks.length === before) fail(404, 'Parent not found.');
+  return { ok: true };
+}, { role: 'student' });
+function childOf(user, sid) {
+  if (!db.parentLinks.some((l) => l.parentId === user.id && l.studentId === sid)) fail(404, 'Child not found.');
+  return userById(sid) || fail(404, 'Child not found.');
+}
+route('GET', '/api/parent/children', async ({ user }) => {
+  const kids = db.parentLinks.filter((l) => l.parentId === user.id).map((l) => userById(l.studentId)).filter(Boolean);
+  return { children: kids.map((k) => { const r = gradeReport(k.id); return { id: k.id, name: k.name, classes: r.classes.map((c) => c.name), overall: r.overall, quran: { read: r.quran.read, memorized: r.quran.memorized } }; }).sort(sortByName) };
+}, { role: 'parent', parent: true });
+route('POST', '/api/parent/children', async ({ user, body: b }) => {
+  rateLimit('plink:' + user.id, 10, 15 * 60000);
+  const code = String(b.code || '').toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/^(.{4})(.{4})$/, '$1-$2');
+  if (!PARENT_CODE_RE.test(code)) fail(400, 'Enter the 8-character parent code from your child’s Account page.');
+  const kid = db.users.find((u) => u.role === 'student' && u.parentCode === code);
+  if (!kid) fail(404, 'No student has this parent code. Check it with your child.');
+  if (db.parentLinks.some((l) => l.parentId === user.id && l.studentId === kid.id)) fail(409, `${kid.name} is already linked to your account.`);
+  if (db.parentLinks.filter((l) => l.parentId === user.id).length >= MAX_CHILDREN) fail(400, `You can link up to ${MAX_CHILDREN} children.`);
+  db.parentLinks.push({ parentId: user.id, studentId: kid.id, linkedAt: now() });
+  notify(kid.id, 'student', 'join', `${user.name} is now linked as your parent`, 'They can see your grades. You can remove them on your Account page.', '#/settings');
+  return { child: { id: kid.id, name: kid.name } };
+}, { role: 'parent', parent: true });
+route('DELETE', '/api/parent/children/:id', async ({ user, params }) => {
+  const sid = intId(params.id); childOf(user, sid);
+  db.parentLinks = db.parentLinks.filter((l) => !(l.parentId === user.id && l.studentId === sid));
+  return { ok: true };
+}, { role: 'parent', parent: true });
+route('GET', '/api/parent/children/:id/report', async ({ user, params }) => {
+  const sid = intId(params.id); childOf(user, sid);
+  return gradeReport(sid);
+}, { role: 'parent', parent: true });
+
 route('GET', '/api/_file/:kind/:id', async ({ user, params }) => {
   const id = intId(params.id);
   if (params.kind === 'recordings') {
     const { rec } = recordingAccess(user, params);
     return { fileKey: rec.fileKey, mime: rec.mime };
+  }
+  if (params.kind === 'messages') {
+    const m = byId('messages', id);
+    if (!m || !m.voice || (m.fromId !== user.id && m.toId !== user.id)) fail(404, 'File not found.');
+    return { fileKey: m.voice.fileKey, mime: m.voice.mime };
   }
   if (params.kind === 'attachments') {
     const f = byId('attachments', id); if (!f) fail(404, 'File not found.');

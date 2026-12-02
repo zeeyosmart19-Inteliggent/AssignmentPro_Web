@@ -87,7 +87,7 @@ export async function handleApi(req, connect) {
   const auth = req.headers.get('authorization') || '';
   const ctx = { token: auth.startsWith('Bearer ') ? auth.slice(7).trim() : null, out: {} };
   try {
-    const fm = /^\/api\/file\/(recordings|attachments)\/(\d+)$/.exec(url.pathname);
+    const fm = /^\/api\/file\/(recordings|attachments|messages)\/(\d+)$/.exec(url.pathname);
     if (fm && method === 'GET') {
       return await withDb(connect, async () => {
         const meta = await localRequest('GET', `/api/_file/${fm[1]}/${fm[2]}`, { ctx });

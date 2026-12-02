@@ -90,7 +90,7 @@ const server = http.createServer(async (req, res) => {
     if (p === '/favicon.ico') return send(res, 204, undefined);
     if (p === '/api/health' && !USE_PG) return sendJson(res, 200, { assignmentpro: true, mode: 'server' });
     if (p.startsWith('/api/')) return await handleApi(req, res, url);
-    const qm = /^\/(quran)\/(index|s\d{3})\.json$/.exec(p) || /^\/(i18n)\/(uz|ru|de|es)\.json$/.exec(p);
+    const qm = /^\/(quran)\/(index|names|duas|s\d{3})\.json$/.exec(p) || /^\/(i18n)\/(uz|ru|de|es|ar)\.json$/.exec(p);
     if (qm && (req.method === 'GET' || req.method === 'HEAD')) {
       try {
         const buf = await fsp.readFile(path.join(HERE, qm[1], qm[2] + '.json'));
@@ -144,7 +144,7 @@ async function handleApi(req, res, url) {
   const ctx = { token: auth.startsWith('Bearer ') ? auth.slice(7).trim() : null, out: {} };
   try {
     // File download (permission-checked by the engine, then streamed from disk)
-    const fm = /^\/api\/file\/(recordings|attachments)\/(\d+)$/.exec(url.pathname);
+    const fm = /^\/api\/file\/(recordings|attachments|messages)\/(\d+)$/.exec(url.pathname);
     if (fm && method === 'GET') {
       const meta = await localRequest('GET', `/api/_file/${fm[1]}/${fm[2]}`, { ctx });
       const blob = await env.get('files', meta.fileKey);

@@ -5,7 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#2c3c50">
-  <script>try{var t=localStorage.getItem("ap_theme");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";document.documentElement.dataset.theme=t;var p=localStorage.getItem("ap_palette");if(p)document.documentElement.dataset.palette=p;var l=localStorage.getItem("ap_lang");if(l&&l!=="en")document.documentElement.setAttribute("data-i18n-wait","")}catch(e){document.documentElement.dataset.theme="dark"}</script>
+  <script>try{var t=localStorage.getItem("ap_theme");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";document.documentElement.dataset.theme=t;var p=localStorage.getItem("ap_palette");if(p)document.documentElement.dataset.palette=p;var l=localStorage.getItem("ap_lang");if(l&&l!=="en")document.documentElement.setAttribute("data-i18n-wait","");if(l==="ar")document.documentElement.dir="rtl"}catch(e){document.documentElement.dataset.theme="dark"}</script>
   <meta name="description" content="AssignmentPro — create, assign, complete and grade assignments with written and audio answers. Created by ZEEYO.">
   <title>AssignmentPro</title>
   <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjOGI3YmZmIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMjJkM2VlIi8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PHJlY3QgeD0iNCIgeT0iNCIgd2lkdGg9IjU2IiBoZWlnaHQ9IjU2IiByeD0iMTYiIGZpbGw9InVybCgjZykiLz48cmVjdCB4PSI0LjUiIHk9IjQuNSIgd2lkdGg9IjU1IiBoZWlnaHQ9IjU1IiByeD0iMTUuNSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utb3BhY2l0eT0iLjQ1Ii8+PHBhdGggZD0iTTIwIDMzLjVsOCA4IDE2LTE4IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PC9zdmc+Cg==">
@@ -670,6 +670,96 @@ html, body { max-width: 100%; }
 .mt-compose { display: flex; gap: 10px; padding: 12px; border-top: 1px solid rgb(var(--ink) / .1); align-items: flex-end; }
 .mt-compose .textarea { min-height: 44px; max-height: 140px; resize: none; flex: 1; }
 .mt-compose[hidden] { display: none; }
+/* Library (Kutubxona), report cards, parents */
+.lib-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-bottom: 18px; }
+.lib-card { display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: center; padding: 18px; border-radius: var(--r-lg, 20px); color: inherit; transition: transform .25s var(--spring, ease); }
+.lib-card:hover { transform: translateY(-2px); }
+.lib-card h3 { font-size: 17px; margin: 0 0 2px; }
+.lib-card p { margin: 0; color: var(--text-3); font-size: 13.5px; }
+.lib-card .lib-ar { grid-column: 1 / -1; font-family: 'Amiri Quran', 'Amiri', serif; font-size: 26px; text-align: right; color: var(--q-gold, #e3c06a); line-height: 1.6; }
+.lib-ic { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; background: var(--g); color: #fff; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3); }
+.lib-ic svg { width: 22px; height: 22px; }
+.lib-tools { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 12px; border-radius: var(--r-lg, 20px); margin-bottom: 16px; }
+.lib-search { flex: 1 1 260px; display: flex; align-items: center; gap: 8px; min-width: 0; }
+.lib-search .input { flex: 1; min-width: 0; }
+.lib-cats { display: flex; flex-wrap: wrap; gap: 6px; }
+.lib-names { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
+.lib-name { display: grid; justify-items: center; text-align: center; gap: 4px; padding: 16px 12px; border-radius: var(--r-lg, 20px); color: inherit; }
+.lib-name .q-ar { font-family: 'Amiri Quran', 'Amiri', serif; font-size: 30px; line-height: 1.7; color: var(--q-gold, #e3c06a); }
+.lib-name .q-en { font-size: 14px; color: var(--text-2); }
+.lib-name .q-uz { font-size: 13.5px; color: var(--text-3); }
+.lib-name.flash, .lib-dua.flash { animation: qFlash 2.2s var(--ease); }
+.lib-duas { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); gap: 14px; }
+.lib-sec { margin-bottom: 18px; }
+.lib-dua { display: grid; gap: 10px; padding: 18px; border-radius: var(--r-lg, 20px); align-content: start; }
+.lib-dua header { display: flex; gap: 10px; align-items: flex-start; justify-content: space-between; }
+.lib-dua h3 { font-size: 16px; margin: 0; }
+.lib-dua .q-ar { font-family: 'Amiri Quran', 'Amiri', serif; font-size: 25px; line-height: 2; text-align: right; color: var(--strong, inherit); }
+.lib-tr { color: var(--text-2); font-size: 14px; }
+.lib-tl { display: grid; gap: 2px; }
+.lib-tl > div { font-size: 14.5px; line-height: 1.55; }
+.lib-lang { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-3); }
+.lib-note { display: flex; gap: 8px; align-items: flex-start; margin: 0; font-size: 13px; color: var(--text-2); }
+.lib-note svg { flex: none; margin-top: 1px; width: 16px; height: 16px; }
+.lib-dua footer a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.lib-src { margin-top: 14px; }
+.lib-today-grid { display: grid; grid-template-columns: minmax(0, 260px) minmax(0, 1fr); gap: 14px; align-items: start; }
+.lib-today .lib-name.mini { background: rgb(var(--ink) / .05); }
+@media (max-width: 700px) { .lib-today-grid { grid-template-columns: minmax(0, 1fr); } }
+.report-band { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: -4px 0 16px; }
+.report-band svg { width: 16px; height: 16px; }
+.report-class { margin-bottom: 16px; }
+.report-class .section-title { align-items: flex-start; }
+.report-avg { display: grid; justify-items: end; gap: 2px; }
+.report-fb { max-width: 460px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.report-q { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; margin-bottom: 10px; }
+.report-q > div { display: grid; gap: 2px; }
+.report-q b { font-size: 22px; }
+.report-q span { font-size: 12.5px; color: var(--text-3); }
+.report-gen { margin-top: 10px; }
+.report-parents { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin: -6px 0 14px; }
+.kid-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 14px; margin-bottom: 18px; }
+.kid-card { display: grid; gap: 14px; padding: 18px; border-radius: var(--r-lg, 20px); color: inherit; transition: transform .25s var(--spring, ease); }
+.kid-card:hover { transform: translateY(-2px); }
+.kid-classes { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kid-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.kid-stats > div { display: grid; gap: 2px; text-align: center; padding: 8px 4px; border-radius: 12px; background: rgb(var(--ink) / .06); }
+.kid-stats b { font-size: 18px; }
+.kid-stats b.warn { color: var(--rose, #fb7185); }
+.kid-stats span { font-size: 11px; color: var(--text-3); }
+.kid-open { display: inline-flex; align-items: center; gap: 4px; font-weight: 650; font-size: 13.5px; color: var(--text-2); }
+.parent-code { font: 700 22px/1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .12em; padding: 10px 14px; border-radius: 12px; background: rgb(var(--ink) / .08); }
+.parent-list { display: grid; gap: 10px; margin-top: 6px; }
+.segmented:has(> [data-role="parent"]) button { padding-left: 8px; padding-right: 8px; }
+@media print {
+  .sidebar, .topbar-m, .tabbar, .no-print, .theme-fab, .notif-panel, .toast-wrap { display: none !important; }
+  body, .shell, .main { background: #fff !important; color: #000 !important; }
+  .glass { background: #fff !important; box-shadow: none !important; border: 1px solid #ddd !important; backdrop-filter: none !important; }
+  .report .table td, .report .table th { color: #000 !important; }
+}
+.mt-compose .mt-mic { width: 44px; height: 44px; flex: none; }
+.mt-compose [hidden] { display: none !important; }
+.mt-rec { flex: 1; display: flex; align-items: center; gap: 10px; min-width: 0; }
+.mt-rec .icon-btn { width: 44px; height: 44px; flex: none; }
+.mt-rec-dot { width: 10px; height: 10px; border-radius: 50%; background: #f43f5e; flex: none; animation: rec-blink 1.2s ease-in-out infinite; }
+@keyframes rec-blink { 50% { opacity: .25; } }
+.mt-rec-time { font-variant-numeric: tabular-nums; font-weight: 650; min-width: 38px; }
+.mt-rec-meter { flex: 1; min-width: 40px; height: 32px; }
+@media (max-width: 440px) { .mt-rec-max { display: none; } }
+.bubble.voice { width: min(78%, 340px); }
+.bubble .bv { padding: 8px 12px 8px 8px; border-radius: 20px 20px 20px 6px; background: rgb(var(--ink) / .1); }
+.bubble.mine .bv { border-radius: 20px 20px 6px 20px; background: linear-gradient(135deg, #7c6cff, #3b9bff); color: #fff; }
+html[data-theme="light"] .bubble .bv { background: rgba(28, 36, 86, .08); }
+html[data-theme="light"] .bubble.mine .bt, html[data-theme="light"] .bubble.mine .bv { background: linear-gradient(135deg, #7c6cff, #3b9bff); color: #fff; }
+.lib-name .q-en, .lib-name .q-uz { border: 0; padding: 0; margin: 0; }
+.voice-player { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.voice-player .play-btn { width: 38px; height: 38px; }
+.voice-player .rec-meta-player { flex: 1; }
+.voice-player .wave { height: 28px; }
+.voice-player .wave canvas { width: 100%; height: 100%; display: block; }
+.voice-player .wave-time { display: flex; justify-content: space-between; font-size: 11px; opacity: .8; }
+.bubble.mine .voice-player .play-btn { background: rgba(255, 255, 255, .95); color: #3b5bff; }
+.mc-sub .mc-mic { width: 14px; height: 14px; vertical-align: -2px; margin-right: 3px; }
 @media (max-width: 900px) {
   .msg-layout { grid-template-columns: minmax(0, 1fr); height: calc(100dvh - 300px); min-height: 420px; }
   .msg-layout .msg-thread { display: none; }
@@ -937,7 +1027,7 @@ a.q-stat:hover { transform: translateY(-2px); }
 .q-preview .q-en { font-size: 14px; }
 .q-srow { display: flex; align-items: center; gap: 10px; padding: 6px 0; }
 .q-srow .grow { flex: 1; min-width: 0; font-weight: 600; }
-.nav a.nav-quran svg, .tabbar a.nav-quran svg { color: var(--q-gold, #e3c06a); }
+.nav a.nav-quran svg, .tabbar a.nav-quran svg, .nav a.nav-lib svg, .tabbar a.nav-lib svg { color: var(--q-gold, #e3c06a); }
 .nav a.nav-quran { --q-gold: #e3c06a; }
 @keyframes qIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @keyframes qFlash { 0%, 40% { box-shadow: inset 0 0 0 2px var(--q-gold), 0 0 0 6px rgba(227, 192, 106, .25); } 100% { box-shadow: inset 0 0 0 1px rgb(var(--ink) / .08); } }
@@ -1053,6 +1143,7 @@ const EMPTY = () => ({
   version: 1, seq: {}, users: [], sessions: [], classes: [], enrollments: [], assignments: [], assignmentStudents: [],
   questions: [], attachments: [], submissions: [], answers: [], recordings: [], notifications: [], messages: [],
   quranAssignments: [], quranAssignmentStudents: [], quranSubmissions: [], quranProgress: [],
+  parentLinks: [],
 });
 let db = EMPTY();
 async function load() {
@@ -1174,8 +1265,9 @@ async function currentUser() {
 const rolesOf = (u) => (u.roles && u.roles.length ? u.roles : [u.role]);
 const publicUser = (u) => ({ id: u.id, role: u.role, roles: rolesOf(u), name: u.name, email: u.email, createdAt: u.createdAt });
 /** Account type (student or teacher) is fixed when the account is created and can never be switched. */
+const ROLE_NAME = { student: 'Student', teacher: 'Teacher', parent: 'Parent' };
 function wrongRole(u, role) {
-  if ((role === 'student' || role === 'teacher') && role !== u.role) fail(403, `This is a ${u.role} account. Choose “${u.role === 'teacher' ? 'Teacher' : 'Student'}” to sign in.`);
+  if (ROLE_NAME[role] && role !== u.role) fail(403, `This is a ${u.role} account. Choose “${ROLE_NAME[u.role] || 'Student'}” to sign in.`);
 }
 /* notifications */
 function notify(userId, role, type, title, body, link) {
@@ -1281,12 +1373,12 @@ const routes = [];
 function route(method, pattern, handler, opts = {}) {
   const keys = [];
   const re = new RegExp('^' + pattern.replace(/:(\w+)/g, (_, k) => { keys.push(k); return '([^/]+)'; }) + '$');
-  routes.push({ method, re, keys, handler, auth: opts.auth !== false, role: opts.role, write: method !== 'GET' });
+  routes.push({ method, pattern, re, keys, handler, auth: opts.auth !== false, role: opts.role, parent: !!opts.parent, write: method !== 'GET' });
 }
 
 route('POST', '/api/auth/register', async ({ body: b }) => {
   rateLimit('reg', 20, 15 * 60000);
-  const role = b.role === 'teacher' ? 'teacher' : b.role === 'student' ? 'student' : fail(400, 'Choose Student or Teacher.');
+  const role = ROLE_NAME[b.role] ? b.role : fail(400, 'Choose Student, Teacher or Parent.');
   const name = str(b.name, { min: 2, max: 80, field: 'Name' });
   const email = str(b.email, { min: 3, max: 160, field: 'Email' }).toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) fail(400, 'Enter a valid email address.');
@@ -1333,7 +1425,7 @@ route('POST', '/api/auth/oauth', async ({ body: b }) => {
   if (!u && email) u = db.users.find((x) => x.email === email);
   if (u) { wrongRole(u, b.role); u.oauth = { ...(u.oauth || {}), [provider]: pid }; }
   else {
-    const role = b.role === 'teacher' ? 'teacher' : 'student';
+    const role = ROLE_NAME[b.role] ? b.role : 'student';
     const name = String(b.name || '').trim().slice(0, 80) || (email ? email.split('@')[0] : 'New user');
     u = { id: nextId('users'), role, name: name.length < 2 ? name + ' ' : name, email: email || `${provider}-${pid}@users.assignmentpro.local`, passHash: null, roles: [role], oauth: { [provider]: pid }, createdAt: now() };
     db.users.push(u);
@@ -1699,7 +1791,9 @@ route('POST', '/api/submissions/:id/grade', async ({ user, params, body: b }) =>
   if (!Number.isInteger(score) || score < 0 || score > 100) fail(400, 'Score must be a whole number from 0 to 100.');
   const t = now();
   Object.assign(sub, { status: 'graded', score, feedback: typeof b.feedback === 'string' ? b.feedback.trim().slice(0, 10000) : '', gradedAt: t, updatedAt: t });
-  { const a = byId('assignments', sub.assignmentId); notify(sub.studentId, 'student', 'graded', `Graded: ${a ? a.title : 'Assignment'}`, `You scored ${score}/100${sub.feedback ? ' — feedback added' : ''}`, `#/work/${sub.assignmentId}`); }
+  { const a = byId('assignments', sub.assignmentId); notify(sub.studentId, 'student', 'graded', `Graded: ${a ? a.title : 'Assignment'}`, `You scored ${score}/100${sub.feedback ? ' — feedback added' : ''}`, `#/work/${sub.assignmentId}`);
+    const st = userById(sub.studentId);
+    for (const l of db.parentLinks.filter((x) => x.studentId === sub.studentId)) notify(l.parentId, 'parent', 'graded', `${st ? st.name : 'Your child'} was graded: ${a ? a.title : 'Assignment'}`, `Score ${score}/100`, `#/p/child/${sub.studentId}`); }
   return { submission: mapSubmission(sub) };
 }, { role: 'teacher' });
 route('GET', '/api/teacher/overview', async ({ user }) => {
@@ -1746,7 +1840,7 @@ route('GET', '/api/messages/contacts', async ({ user }) => {
       ...db.classes.filter((c) => c.teacherId === id && enrolled(c.id, user.id)).map((c) => c.name),
     ])];
     const asTeacher = db.classes.some((c) => c.teacherId === id && enrolled(c.id, user.id));
-    return { id, name: u.name, label: asTeacher ? 'Teacher' : 'Student', classes: shared, last: last ? { body: last.body.slice(0, 120), mine: last.fromId === user.id, at: last.createdAt } : null, unread: thread.filter((m) => m.toId === user.id && !m.readAt).length, canMessage: contactIds(user.id).has(id) };
+    return { id, name: u.name, label: asTeacher ? 'Teacher' : 'Student', classes: shared, last: last ? { body: last.voice ? '' : last.body.slice(0, 120), voice: !!last.voice, mine: last.fromId === user.id, at: last.createdAt } : null, unread: thread.filter((m) => m.toId === user.id && !m.readAt).length, canMessage: contactIds(user.id).has(id) };
   }).filter(Boolean);
   list.sort((a, b) => (b.last ? b.last.at : 0) - (a.last ? a.last.at : 0) || a.name.localeCompare(b.name));
   return { contacts: list, unread: unreadMessages(user.id) };
@@ -1758,7 +1852,7 @@ route('GET', '/api/messages/:id', async ({ user, params }) => {
   const t = now();
   for (const m of thread) if (m.toId === user.id && !m.readAt) m.readAt = t;
   for (const n of db.notifications) if (n.userId === user.id && n.type === 'message' && n.link === `#/messages/${id}`) n.read = true;
-  return { person: { id, name: other.name }, canMessage: contactIds(user.id).has(id), messages: thread.slice(-200).map((m) => ({ id: m.id, mine: m.fromId === user.id, body: m.body, createdAt: m.createdAt, read: !!m.readAt })) };
+  return { person: { id, name: other.name }, canMessage: contactIds(user.id).has(id), messages: thread.slice(-200).map(mapMessage(user)) };
 });
 route('POST', '/api/messages/:id', async ({ user, params, body: b }) => {
   rateLimit('msg:' + user.id, 120, 60000);
@@ -1769,8 +1863,31 @@ route('POST', '/api/messages/:id', async ({ user, params, body: b }) => {
   db.messages.push(m);
   const link = `#/messages/${user.id}`;
   if (!db.notifications.some((n) => n.userId === id && n.type === 'message' && n.link === link && !n.read)) notify(id, 'any', 'message', `New message from ${user.name}`, text.slice(0, 90), link);
-  return { message: { id: m.id, mine: true, body: m.body, createdAt: m.createdAt, read: false } };
+  return { message: mapMessage(user)(m) };
 });
+/* voice messages: teachers can record instead of typing */
+const MAX_VOICE_SEC = 5 * 60;
+route('POST', '/api/messages/:id/voice', async ({ user, params, blob, headers }) => {
+  rateLimit('msg:' + user.id, 120, 60000);
+  const id = intId(params.id); if (!userById(id)) fail(404, 'Person not found.');
+  if (!contactIds(user.id).has(id)) fail(403, 'You can only message people in your classes.');
+  let mime = String(headers['Content-Type'] || blob?.type || '').split(';')[0].trim().toLowerCase();
+  if (mime === 'video/webm') mime = 'audio/webm';
+  if (!/^audio\/(webm|ogg|mp4|mpeg|aac|wav|x-m4a|m4a)$/.test(mime)) fail(415, 'Unsupported audio format.');
+  if (!blob || !blob.size) fail(400, 'Empty recording.');
+  if (blob.size > MAX_AUDIO) fail(413, 'Recording is too large.');
+  const duration = Math.max(0, Math.min(MAX_VOICE_SEC + 5, Number(headers['X-Duration']) || 0));
+  const fileKey = 'v' + randHex(16);
+  try { await idbPut('files', fileKey, new Blob([blob], { type: mime })); } catch { fail(507, 'Your browser storage is full. Free some space and try again.'); }
+  const m = { id: nextId('messages'), fromId: user.id, toId: id, body: '', voice: { fileKey, mime, size: blob.size, duration }, createdAt: now(), readAt: null };
+  db.messages.push(m);
+  const link = `#/messages/${user.id}`;
+  if (!db.notifications.some((n) => n.userId === id && n.type === 'message' && n.link === link && !n.read)) notify(id, 'any', 'message', `New message from ${user.name}`, 'Voice message', link);
+  return { message: mapMessage(user)(m) };
+}, { role: 'teacher' });
+function mapMessage(user) {
+  return (m) => ({ id: m.id, mine: m.fromId === user.id, body: m.body, voice: m.voice ? { duration: m.voice.duration } : null, createdAt: m.createdAt, read: !!m.readAt });
+}
 
 /* teacher: all students across my classes */
 route('GET', '/api/teacher/students', async ({ user }) => {
@@ -2057,6 +2174,8 @@ function localRequest(method, url, { body, blob, headers = {}, ctx } = {}) {
     const user = await currentUser();
     if (r.auth && !user) fail(401, 'Please sign in.');
     if (r.role && user.role !== r.role) fail(403, 'You do not have access to this.');
+    // Parent accounts only reach their own pages (children's reports, notifications, their account, the Quran reader).
+    if (user && user.role === 'parent' && r.auth && !r.parent && !PARENT_OK.has(`${r.method} ${r.pattern}`)) fail(403, 'You do not have access to this.');
     const after = [];
     const snapshot = JSON.stringify(db);
     let data;
@@ -2089,11 +2208,110 @@ async function fileURL(kind, id) {
   urlCache.set(key, url);
   return url;
 }
+/* ---------------- report cards (every grade in every assignment) ---------------- */
+function gradeReport(sid) {
+  const st = userById(sid); if (!st || st.role !== 'student') fail(404, 'Student not found.');
+  const t = now();
+  const classes = db.enrollments.filter((e) => e.studentId === sid).map((e) => byId('classes', e.classId)).filter(Boolean).map((c) => {
+    const teacher = userById(c.teacherId);
+    const items = db.assignments.filter((a) => a.classId === c.id && canStudentSee(a, sid)).sort((a, b) => (a.dueAt || a.publishedAt || 0) - (b.dueAt || b.publishedAt || 0)).map((a) => {
+      const s = subFor(a.id, sid);
+      const status = s ? s.status : 'not_started';
+      const open = status === 'not_started' || status === 'in_progress';
+      return { id: a.id, title: a.title, dueAt: a.dueAt || null, status, score: s?.score ?? null, feedback: s?.feedback || '', submittedAt: s?.submittedAt || null, gradedAt: s?.gradedAt || null,
+        late: !!(a.dueAt && ((s && s.submittedAt && s.submittedAt > a.dueAt) || (open && t > a.dueAt))), missing: !!(open && a.dueAt && t > a.dueAt), submissionId: s?.id || null };
+    });
+    const graded = items.filter((x) => x.status === 'graded');
+    return { id: c.id, name: c.name, subject: c.subject || '', teacher: teacher ? teacher.name : '', teacherId: c.teacherId, avg: avg(graded.map((x) => x.score)), graded: graded.length, total: items.length, assignments: items };
+  }).sort(sortByName);
+  const all = classes.flatMap((c) => c.assignments);
+  const graded = all.filter((x) => x.status === 'graded');
+  const qs = quranSummary(quranProgressOf(sid, false));
+  const qa = db.quranAssignments.filter((a) => canStudentSeeQ(a, sid)).map((a) => { const s = qSubFor(a.id, sid); return { id: a.id, title: a.title, type: a.type, status: s ? s.status : 'not_started', dueAt: a.dueAt || null }; });
+  return {
+    student: { id: st.id, name: st.name, email: st.email },
+    generatedAt: t,
+    overall: { avg: avg(graded.map((x) => x.score)), assigned: all.length, graded: graded.length, turnedIn: all.filter((x) => x.status === 'submitted' || x.status === 'graded').length,
+      missing: all.filter((x) => x.missing).length, late: all.filter((x) => x.late).length, best: graded.length ? Math.max(...graded.map((x) => x.score)) : null, lowest: graded.length ? Math.min(...graded.map((x) => x.score)) : null },
+    classes,
+    quran: { read: qs.read.total, memorized: qs.memorized.total, surahsRead: qs.read.surahsComplete, surahsMemorized: qs.memorized.surahsComplete, total: qs.totalAyahs,
+      assignments: qa.length, done: qa.filter((x) => x.status === 'completed' || x.status === 'approved').length, approved: qa.filter((x) => x.status === 'approved').length },
+  };
+}
+route('GET', '/api/report/me', async ({ user }) => gradeReport(user.id), { role: 'student' });
+route('GET', '/api/report/students/:id', async ({ user, params }) => {
+  const sid = intId(params.id);
+  if (!db.classes.some((c) => c.teacherId === user.id && enrolled(c.id, sid))) fail(404, 'Student not found.');
+  const r = gradeReport(sid);
+  r.parents = db.parentLinks.filter((l) => l.studentId === sid).map((l) => userById(l.parentId)).filter(Boolean).map((u) => ({ name: u.name, email: u.email }));
+  return r;
+}, { role: 'teacher' });
+
+/* ---------------- parents ---------------- */
+const PARENT_OK = new Set(['POST /api/auth/logout-all', 'GET /api/me', 'PATCH /api/me', 'POST /api/me/password', 'GET /api/notifications', 'POST /api/notifications/read',
+  'GET /api/quran/progress', 'POST /api/quran/progress', 'GET /api/quran/progress/:surah', 'GET /api/quran/assignments']);
+const MAX_CHILDREN = 10;
+const PARENT_CODE_RE = /^[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$/;
+function newParentCode() {
+  const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  for (;;) {
+    const b = crypto.getRandomValues(new Uint8Array(8)); let c = '';
+    for (let i = 0; i < 8; i++) { c += A[b[i] % A.length]; if (i === 3) c += '-'; }
+    if (!db.users.some((u) => u.parentCode === c)) return c;
+  }
+}
+const parentsOf = (sid) => db.parentLinks.filter((l) => l.studentId === sid).map((l) => ({ link: l, u: userById(l.parentId) })).filter((x) => x.u);
+route('GET', '/api/me/parent-code', async ({ user }) => {
+  const u = userById(user.id); if (!u.parentCode) u.parentCode = newParentCode();
+  return { code: u.parentCode, parents: parentsOf(u.id).map(({ link, u: p }) => ({ id: p.id, name: p.name, email: p.email, linkedAt: link.linkedAt })) };
+}, { role: 'student' });
+route('POST', '/api/me/parent-code/regenerate', async ({ user }) => { const u = userById(user.id); u.parentCode = newParentCode(); return { code: u.parentCode }; }, { role: 'student' });
+route('DELETE', '/api/me/parents/:id', async ({ user, params }) => {
+  const pid = intId(params.id); const before = db.parentLinks.length;
+  db.parentLinks = db.parentLinks.filter((l) => !(l.studentId === user.id && l.parentId === pid));
+  if (db.parentLinks.length === before) fail(404, 'Parent not found.');
+  return { ok: true };
+}, { role: 'student' });
+function childOf(user, sid) {
+  if (!db.parentLinks.some((l) => l.parentId === user.id && l.studentId === sid)) fail(404, 'Child not found.');
+  return userById(sid) || fail(404, 'Child not found.');
+}
+route('GET', '/api/parent/children', async ({ user }) => {
+  const kids = db.parentLinks.filter((l) => l.parentId === user.id).map((l) => userById(l.studentId)).filter(Boolean);
+  return { children: kids.map((k) => { const r = gradeReport(k.id); return { id: k.id, name: k.name, classes: r.classes.map((c) => c.name), overall: r.overall, quran: { read: r.quran.read, memorized: r.quran.memorized } }; }).sort(sortByName) };
+}, { role: 'parent', parent: true });
+route('POST', '/api/parent/children', async ({ user, body: b }) => {
+  rateLimit('plink:' + user.id, 10, 15 * 60000);
+  const code = String(b.code || '').toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/^(.{4})(.{4})$/, '$1-$2');
+  if (!PARENT_CODE_RE.test(code)) fail(400, 'Enter the 8-character parent code from your child’s Account page.');
+  const kid = db.users.find((u) => u.role === 'student' && u.parentCode === code);
+  if (!kid) fail(404, 'No student has this parent code. Check it with your child.');
+  if (db.parentLinks.some((l) => l.parentId === user.id && l.studentId === kid.id)) fail(409, `${kid.name} is already linked to your account.`);
+  if (db.parentLinks.filter((l) => l.parentId === user.id).length >= MAX_CHILDREN) fail(400, `You can link up to ${MAX_CHILDREN} children.`);
+  db.parentLinks.push({ parentId: user.id, studentId: kid.id, linkedAt: now() });
+  notify(kid.id, 'student', 'join', `${user.name} is now linked as your parent`, 'They can see your grades. You can remove them on your Account page.', '#/settings');
+  return { child: { id: kid.id, name: kid.name } };
+}, { role: 'parent', parent: true });
+route('DELETE', '/api/parent/children/:id', async ({ user, params }) => {
+  const sid = intId(params.id); childOf(user, sid);
+  db.parentLinks = db.parentLinks.filter((l) => !(l.parentId === user.id && l.studentId === sid));
+  return { ok: true };
+}, { role: 'parent', parent: true });
+route('GET', '/api/parent/children/:id/report', async ({ user, params }) => {
+  const sid = intId(params.id); childOf(user, sid);
+  return gradeReport(sid);
+}, { role: 'parent', parent: true });
+
 route('GET', '/api/_file/:kind/:id', async ({ user, params }) => {
   const id = intId(params.id);
   if (params.kind === 'recordings') {
     const { rec } = recordingAccess(user, params);
     return { fileKey: rec.fileKey, mime: rec.mime };
+  }
+  if (params.kind === 'messages') {
+    const m = byId('messages', id);
+    if (!m || !m.voice || (m.fromId !== user.id && m.toId !== user.id)) fail(404, 'File not found.');
+    return { fileKey: m.voice.fileKey, mime: m.voice.mime };
   }
   if (params.kind === 'attachments') {
     const f = byId('attachments', id); if (!f) fail(404, 'File not found.');
@@ -2196,12 +2414,14 @@ const LANGS = [
   { key: 'ru', name: 'Русский', flag: '🇷🇺', locale: 'ru-RU' },
   { key: 'de', name: 'Deutsch', flag: '🇩🇪', locale: 'de-DE' },
   { key: 'es', name: 'Español', flag: '🇪🇸', locale: 'es-ES' },
+  { key: 'ar', name: 'العربية', flag: '🇸🇦', locale: 'ar', dir: 'rtl' },
 ];
 let lang = 'en';
 try { const l = localStorage.getItem('ap_lang'); if (LANGS.some((x) => x.key === l)) lang = l; } catch { /* ignore */ }
 const current = LANGS.find((x) => x.key === lang);
 const locale = lang === 'en' ? undefined : current.locale;
 document.documentElement.lang = lang;
+document.documentElement.dir = current.dir || 'ltr';
 
 const SKIP = 'script,style,textarea,pre,code,[contenteditable="true"],[contenteditable=""],[translate="no"],.notranslate,.q-ar,.q-en,.q-uz,.q-basmala,.bubble .bt';
 const ATTRS = ['placeholder', 'title', 'aria-label'];
@@ -2209,7 +2429,7 @@ const exact = new Map();
 const patterns = [];
 const written = new WeakMap(); // node -> text we wrote, so our own edits are not re-translated
 const plural = new Intl.PluralRules(locale || 'en');
-const CATS = lang === 'ru' ? ['one', 'few', 'many'] : ['one', 'other'];
+const CATS = lang === 'ru' ? ['one', 'few', 'many'] : lang === 'ar' ? ['zero', 'one', 'two', 'few', 'many', 'other'] : ['one', 'other'];
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const TOKEN_RE = { n: '(\\d[\\d,.\\s]*\\d|\\d)', s: '(s?)', d: '(.*\\d.*)', x: '(.+?)' };
 
@@ -2266,12 +2486,15 @@ function doAttrs(el) {
   }
   if (mem) written.set(el, mem);
 }
+// Text boxes keep what people type, but their placeholder / label is interface text.
+const isBox = (el) => el && el.nodeType === 1 && el.matches('textarea') && !skipped(el.parentElement);
 function walk(root) {
   if (root.nodeType === 3) { if (!skipped(root.parentElement)) doText(root); return; }
+  if (isBox(root)) { doAttrs(root); return; }
   if (root.nodeType !== 1 || skipped(root)) return;
   doAttrs(root);
   const w = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, {
-    acceptNode: (n) => (n.nodeType === 1 && n.matches(SKIP) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT),
+    acceptNode: (n) => { if (n.nodeType === 1 && n.matches(SKIP)) { if (isBox(n)) doAttrs(n); return NodeFilter.FILTER_REJECT; } return NodeFilter.FILTER_ACCEPT; },
   });
   let n;
   while ((n = w.nextNode())) { if (n.nodeType === 3) doText(n); else doAttrs(n); }
@@ -2284,7 +2507,7 @@ function start(dict) {
     for (const m of muts) {
       if (m.type === 'childList') m.addedNodes.forEach(walk);
       else if (m.type === 'characterData') { if (!skipped(m.target.parentElement)) doText(m.target); }
-      else if (!skipped(m.target)) doAttrs(m.target);
+      else if (!skipped(m.target) || isBox(m.target)) doAttrs(m.target);
     }
   }).observe(document.documentElement, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTRS });
 }
@@ -2403,6 +2626,9 @@ const P = {
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/>',
   moon: '<path d="M20 14.5A8.5 8.5 0 019.5 4a8.5 8.5 0 1010.5 10.5z"/>',
   quran: '<path d="M12 6.5c-2-1.6-4.6-2.2-8-2v12.5c3.4-.2 6 .4 8 2 2-1.6 4.6-2.2 8-2V4.5c-3.4-.2-6 .4-8 2z"/><path d="M12 6.5v12.5"/><path d="M7 9.5l1.2-.9M7 12.5l2-.6M15.8 8.6l1.2.9M15 11.9l2 .6"/>',
+  library: '<rect x="3.5" y="4" width="4" height="16" rx="1"/><rect x="9.5" y="4" width="4" height="16" rx="1"/><path d="M15.6 5.4l3.5-.9 3.2 14.6-3.5.9z"/>',
+  heart: '<path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0112 7.3a4.3 4.3 0 017.5 2.5C19.5 15.4 12 20 12 20z"/>',
+  family: '<circle cx="8" cy="7" r="3"/><circle cx="17" cy="9.5" r="2.2"/><path d="M2.5 20c0-3.3 2.5-6 5.5-6s5.5 2.7 5.5 6"/><path d="M13.6 20c.2-2.6 1.6-4.6 3.4-4.6s3.2 2 3.4 4.6"/>',
   ticket: '<path d="M3.5 8.5V6A1.5 1.5 0 015 4.5h14A1.5 1.5 0 0120.5 6v2.5a3.5 3.5 0 000 7V18a1.5 1.5 0 01-1.5 1.5H5A1.5 1.5 0 013.5 18v-2.5a3.5 3.5 0 000-7z"/><path d="M14.5 4.5v15" stroke-dasharray="2 2.5"/>',
 };
 function icon(name, cls = '') {
@@ -3851,7 +4077,7 @@ async function dashboard() {
     <div class="page-head"><div><div class="eyebrow">${icon('sparkle')} Student dashboard</div>
       <h1>Good ${hr < 12 ? 'morning' : hr < 18 ? 'afternoon' : 'evening'}, ${esc(first)}</h1>
       <p class="sub">${todo.length ? `You have ${todo.length} assignment${todo.length === 1 ? '' : 's'} to complete.` : 'You are all caught up.'}</p></div>
-      <button type="button" class="btn btn-primary" data-act="join-modal">${icon('ticket')}Join a Class</button></div>
+      <div class="row-wrap"><a class="btn" href="#/s/grades">${icon('trophy')}My grades</a><button type="button" class="btn btn-primary" data-act="join-modal">${icon('ticket')}Join a Class</button></div></div>
     <div class="stats">
       ${stat('To do', by('not_started').length, 'book', 'rgba(170,180,216,.2)', '#cdd4f2')}
       ${stat('In progress', by('in_progress').length, 'edit', 'rgba(251,191,36,.2)', '#fde68a')}
@@ -3949,7 +4175,7 @@ async function historyView() {
   const graded = done.filter((a) => a.progress === 'graded');
   const avg = graded.length ? Math.round(graded.reduce((t, a) => t + a.score, 0) / graded.length) : null;
   v.innerHTML = `<div class="view">
-    <div class="page-head"><div><div class="eyebrow">${icon('history')} Completion history</div><h1>History</h1><p class="sub">Every assignment you have turned in, with scores and feedback.</p></div></div>
+    <div class="page-head"><div><div class="eyebrow">${icon('history')} Completion history</div><h1>History</h1><p class="sub">Every assignment you have turned in, with scores and feedback.</p></div><a class="btn" href="#/s/grades">${icon('trophy')}Report card</a></div>
     <div class="stats">
       ${stat('Completed', done.length, 'check', 'rgba(139,123,255,.22)', '#d4cfff')}
       ${stat('Graded', graded.length, 'star', 'rgba(52,211,153,.2)', '#a7f3d0')}
@@ -4572,7 +4798,7 @@ async function studentDetail({ id }) {
   v.innerHTML = `<div class="view">
     <div class="crumbs"><a href="#/t/classes">Classes</a>${icon('chevronR')}${d.classes.map((c) => `<a href="#/t/classes/${c.id}">${esc(c.name)}</a>`).join(', ')}</div>
     <div class="page-head"><div class="row" style="gap:16px">${avatar(d.student.name, 'lg')}<div><h1>${esc(d.student.name)}</h1><p class="sub">${esc(d.student.email)}</p></div></div>
-      <div class="row-wrap"><a class="btn" href="#/messages/${d.student.id}">${icon('message')}Message</a><a class="btn btn-primary" href="#/t/assignments/new?student=${d.student.id}&class=${d.classes[0].id}">${icon('plus')}Assign a task</a></div></div>
+      <div class="row-wrap"><a class="btn" href="#/t/students/${d.student.id}/report">${icon('trophy')}Report card</a><a class="btn" href="#/messages/${d.student.id}">${icon('message')}Message</a><a class="btn btn-primary" href="#/t/assignments/new?student=${d.student.id}&class=${d.classes[0].id}">${icon('plus')}Assign a task</a></div></div>
     <div class="stats">
       ${stat('Assigned', A.length, 'book', 'rgba(139,123,255,.22)', '#d4cfff')}
       ${stat('Completed', `${done}<small>/${A.length}</small>`, 'check', 'rgba(34,211,238,.2)', '#a5f3fc')}
@@ -4640,7 +4866,10 @@ __m.social = {};
 (() => {
 Object.assign(__m.social, { startPolling, stopPolling, bindBell, registerMessageRoutes });
 // AssignmentPro — notifications (bell) and messaging. CREATED BY ZEEYO
-const { $, $$, esc, icon, api, state, addRoute, navigate, toast, avatar, timeAgo, viewAlive, loadingView, errorView, fmtDateTime } = __m.core;
+const { $, $$, esc, icon, api, upload, state, addRoute, navigate, toast, avatar, timeAgo, viewAlive, loadingView, errorView, fmtDateTime, fmtDuration } = __m.core;
+const { fileURL } = __m.backend;
+const { Recorder, recordingSupport, micErrorMessage, levelMeter, createPlayer } = __m.audio;
+const VOICE_MAX_SEC = 5 * 60;
 const shell = (...a) => __m.app.shell(...a);
 const guard = (...a) => __m.app.guard(...a);
 
@@ -4747,23 +4976,72 @@ async function messagesView({ id }) {
     </div></div>`;
   const listEl = $('#m-list', v), threadEl = $('#m-thread', v);
   let sigList = '', sigThread = '', person = null, canMsg = true, msgs = [];
+  const canVoice = state.user.role === 'teacher';
+  const players = new Map();
+  let rec = null, meter = null, voiceBusy = false;
+  const setRecUI = (on) => {
+    const form = $('#mt-form', threadEl); if (!form) return;
+    form.classList.toggle('recording', on); $('.mt-rec', form).hidden = !on;
+    $$('#mt-in, [data-voice-start], button[type=submit]', form).forEach((x) => { x.hidden = on; });
+  };
+  async function startVoice() {
+    if (rec || voiceBusy) return;
+    const why = recordingSupport(); if (why) { toast(why, 'err'); return; }
+    const r = new Recorder({
+      onTick: (t) => { const el = $('.mt-rec-time', threadEl); if (el) el.textContent = fmtDuration(t); if (t >= VOICE_MAX_SEC && rec === r) stopVoice(true); },
+      onLevel: (lv) => meter && meter(lv),
+      onAutoStop: () => { if (rec === r) stopVoice(true); },
+    });
+    rec = r;
+    setRecUI(true);
+    meter = levelMeter($('.mt-rec-meter', threadEl));
+    try { await r.start(); } catch (e) { rec = null; r.cancel(); setRecUI(false); toast(micErrorMessage(e), 'err'); return; }
+    if (!alive() || rec !== r) r.cancel();
+  }
+  async function stopVoice(keep) {
+    const r = rec; if (!r) return;
+    rec = null; meter = null;
+    const to = active;
+    if (!keep) { r.cancel(); setRecUI(false); return; }
+    const res = await r.stop();
+    setRecUI(false);
+    if (!res || !res.blob.size) { toast('Nothing was recorded. Please try again.', 'err'); return; }
+    if (res.duration < 0.5) { toast('That recording was too short.', 'err'); return; }
+    voiceBusy = true;
+    const btn = $('[data-voice-start]', threadEl); if (btn) btn.disabled = true;
+    try {
+      const out = await upload(`/api/messages/${to}/voice`, res.blob, { 'Content-Type': res.mime, 'X-Duration': res.duration.toFixed(2) });
+      if (!alive() || to !== active) return;
+      msgs.push(out.message); drawMsgs(true); refreshContacts();
+      toast('Voice message sent');
+    } catch (e) { toast(e.message, 'err'); }
+    finally { voiceBusy = false; const b = $('[data-voice-start]', threadEl); if (b) b.disabled = false; }
+  }
+  const cleanup = () => { if (rec) { rec.cancel(); rec = null; } players.forEach((p) => p.destroy()); players.clear(); };
+  window.addEventListener('hashchange', cleanup, { once: true });
 
   const drawList = () => {
     const sig = JSON.stringify(contacts) + active; if (sig === sigList) return; sigList = sig;
     listEl.innerHTML = contacts.length ? contacts.map((c) => `<a class="msg-contact ${c.id === active ? 'active' : ''}" href="#/messages/${c.id}">
       ${avatar(c.name)}<div class="mc-tx"><div class="mc-top"><b>${esc(c.name)}</b>${c.last ? `<span>${timeAgo(c.last.at)}</span>` : ''}</div>
-      <div class="mc-sub">${esc(c.last ? (c.last.mine ? 'You: ' : '') + c.last.body : initialsLabel(c))}</div></div>${c.unread ? `<span class="badge">${c.unread}</span>` : ''}</a>`).join('')
+      <div class="mc-sub">${c.last && c.last.voice ? `${c.last.mine ? '<span>You:</span> ' : ''}${icon('mic', 'mc-mic')}<span>Voice message</span>` : esc(c.last ? (c.last.mine ? 'You: ' : '') + c.last.body : initialsLabel(c))}</div></div>${c.unread ? `<span class="badge">${c.unread}</span>` : ''}</a>`).join('')
       : `<div class="empty" style="padding:30px 14px"><div class="art">${icon('users')}</div><h3 style="font-size:16px">No one to message yet</h3><p>${state.user.role === 'teacher' ? 'Students appear here after they join one of your classes.' : 'Join a class with an invite code to chat with its teacher.'}</p></div>`;
   };
   const drawThreadShell = () => {
     if (!active) { threadEl.innerHTML = `<div class="empty" style="margin:auto"><div class="art">${icon('message')}</div><h3>Select a conversation</h3><p>Pick someone from the list to start chatting.</p></div>`; return; }
     threadEl.innerHTML = `<header class="mt-head"><a class="icon-btn mt-back" href="#/messages" aria-label="Back to conversations">${icon('chevronL')}</a>${avatar(person ? person.name : '…')}<div><b id="mt-name">${esc(person ? person.name : '')}</b><div class="faint small" id="mt-sub"></div></div></header>
       <div class="mt-body" id="mt-body" aria-live="polite"></div>
-      <form class="mt-compose" id="mt-form"><textarea class="textarea" id="mt-in" rows="1" maxlength="2000" placeholder="Write a message…" aria-label="Message"></textarea><button class="btn btn-primary" type="submit" aria-label="Send">${icon('send')}</button></form>`;
+      <form class="mt-compose" id="mt-form"><textarea class="textarea" id="mt-in" rows="1" maxlength="2000" placeholder="Write a message…" aria-label="Message"></textarea>${canVoice ? `<button class="icon-btn mt-mic" type="button" data-voice-start aria-label="Record a voice message" title="Record a voice message">${icon('mic')}</button>` : ''}<button class="btn btn-primary" type="submit" aria-label="Send">${icon('send')}</button>
+        <div class="mt-rec" hidden><button class="icon-btn" type="button" data-voice-cancel aria-label="Cancel recording" title="Cancel">${icon('trash')}</button><span class="mt-rec-dot" aria-hidden="true"></span><span class="mt-rec-time" translate="no">0:00</span><canvas class="mt-rec-meter" aria-hidden="true"></canvas><span class="mt-rec-max faint small">Up to 5 minutes</span><button class="btn btn-primary" type="button" data-voice-send aria-label="Send voice message">${icon('send')}</button></div></form>`;
     const ta = $('#mt-in', threadEl);
     ta.addEventListener('input', () => { ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight, 140) + 'px'; });
     ta.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(); } });
-    $('#mt-form', threadEl).addEventListener('click', (e) => { if (e.target.closest('button[type=submit]')) { e.preventDefault(); send(); } });
+    $('#mt-form', threadEl).addEventListener('click', (e) => {
+      if (e.target.closest('button[type=submit]')) { e.preventDefault(); send(); return; }
+      if (e.target.closest('[data-voice-start]')) startVoice();
+      else if (e.target.closest('[data-voice-cancel]')) stopVoice(false);
+      else if (e.target.closest('[data-voice-send]')) stopVoice(true);
+    });
     $('#mt-form', threadEl).addEventListener('submit', (e) => e.preventDefault());
   };
   const drawMsgs = (force) => {
@@ -4771,10 +5049,18 @@ async function messagesView({ id }) {
     const sig = JSON.stringify(msgs.map((m) => [m.id, m.read])) + canMsg; if (sig === sigThread && !force) return; sigThread = sig;
     const near = body.scrollHeight - body.scrollTop - body.clientHeight < 80;
     let lastDay = '';
+    const keepPlayers = new Map($$('.voice-player[data-voice]', body).map((el) => [el.dataset.voice, el]));
     body.innerHTML = msgs.length ? msgs.map((m) => {
       const day = new Date(m.createdAt).toDateString(); const sep = day !== lastDay ? `<div class="mt-day">${new Date(m.createdAt).toLocaleDateString(__m.i18n.locale, { weekday: 'short', month: 'short', day: 'numeric' })}</div>` : ''; lastDay = day;
-      return `${sep}<div class="bubble ${m.mine ? 'mine' : ''}"><div class="bt">${esc(m.body).replace(/\n/g, '<br>')}</div><div class="bm">${new Date(m.createdAt).toLocaleTimeString(__m.i18n.locale, { hour: 'numeric', minute: '2-digit' })}${m.mine ? (m.read ? ' · Seen' : '') : ''}</div></div>`;
+      const content = m.voice ? `<div class="bv"><div class="voice-player" data-voice="${m.id}" data-dur="${m.voice.duration || 0}"></div></div>` : `<div class="bt">${esc(m.body).replace(/\n/g, '<br>')}</div>`;
+      return `${sep}<div class="bubble ${m.mine ? 'mine' : ''} ${m.voice ? 'voice' : ''}">${content}<div class="bm">${new Date(m.createdAt).toLocaleTimeString(__m.i18n.locale, { hour: 'numeric', minute: '2-digit' })}${m.mine && m.read ? '<span> · Seen</span>' : ''}</div></div>`;
     }).join('') : `<div class="empty" style="margin:auto"><h3 style="font-size:16px">Say hello</h3><p>Send the first message to ${esc(person ? person.name : 'them')}.</p></div>`;
+    $$('.voice-player[data-voice]', body).forEach((el) => {
+      const old = keepPlayers.get(el.dataset.voice);
+      if (old) { el.replaceWith(old); keepPlayers.delete(el.dataset.voice); return; }
+      players.set(el.dataset.voice, createPlayer(el, { src: () => fileURL('messages', el.dataset.voice), duration: Number(el.dataset.dur) || 0 }));
+    });
+    keepPlayers.forEach((el, k) => { players.get(k)?.destroy(); players.delete(k); });
     if (near || force) body.scrollTop = body.scrollHeight;
     const form = $('#mt-form', threadEl); if (form && !canMsg) { form.hidden = true; }
     const sub = $('#mt-sub', threadEl); const c = contacts.find((x) => x.id === active); if (sub && c) sub.textContent = initialsLabel(c);
@@ -4803,7 +5089,7 @@ async function messagesView({ id }) {
   if (active) { drawThreadShell(); await loadThread(true); refreshNotifications(); } else drawThreadShell();
   // live updates while this page is open
   const t = setInterval(() => {
-    if (!alive()) { clearInterval(t); return; }
+    if (!alive()) { clearInterval(t); cleanup(); return; }
     if (document.hidden) return;
     refreshContacts(); if (active) loadThread(false);
   }, 3000);
@@ -4925,6 +5211,7 @@ function qHead(eyebrow, title, sub, actions = '') {
 }
 function qTabs(active) {
   const isT = state.user.role === 'teacher';
+  if (state.user.role === 'parent') return `<nav class="q-tabs" aria-label="Learn Quran">${[['lib', '#/quran', 'Library'], ['search', '#/quran/search', 'Search'], ['hub', '#/library', '99 Names and duas']].map(([k, h, l]) => `<a href="${h}" class="${k === active ? 'on' : ''}">${l}</a>`).join('')}</nav>`;
   const tabs = isT ? [['lib', '#/quran', 'Library'], ['t', '#/quran/t', 'Quran assignments'], ['search', '#/quran/search', 'Search']]
     : [['lib', '#/quran', 'Library'], ['mine', '#/quran/mine', 'My Quran assignments'], ['search', '#/quran/search', 'Search']];
   return `<nav class="q-tabs" aria-label="Learn Quran">${tabs.map(([k, h, l]) => `<a href="${h}" class="${k === active ? 'on' : ''}" ${k === active ? 'aria-current="page"' : ''}>${l}</a>`).join('')}</nav>`;
@@ -5461,6 +5748,302 @@ function registerQuranRoutes() {
 }
 })();
 
+/* ===== family.js ===== */
+__m.family = {};
+(() => {
+Object.assign(__m.family, { registerFamilyRoutes });
+// Library (Kutubxona: Quran, 99 Names of Allah, duas), grade report cards, and parent accounts. CREATED BY ZEEYO
+// The 99 Names and duas come from the verified data files quran/names.json and quran/duas.json (never generated here).
+const { $, $$, esc, icon, api, state, addRoute, navigate, toast, chip, avatar, fmtDate, fmtDateTime, viewAlive, loadingView, errorView, confirmDialog, copyText, onSubmit } = __m.core;
+const shell = (...a) => __m.app.shell(...a);
+const guard = (...a) => __m.app.guard(...a);
+
+/* ---------- data ---------- */
+const cache = new Map();
+function getJSON(path) {
+  if (!cache.has(path)) {
+    cache.set(path, fetch(path, { cache: 'force-cache' }).then((r) => {
+      if (!r.ok) throw new Error(location.protocol === 'file:' ? 'The library needs the website address (it cannot load from a file opened on this device).' : 'Could not load the library. Please try again.');
+      return r.json();
+    }).catch((e) => { cache.delete(path); throw new Error(e.message && !/fetch/i.test(e.message) ? e.message : 'Could not load the library. Check your internet connection.'); }));
+  }
+  return cache.get(path);
+}
+function loadFonts() {
+  if (document.getElementById('q-fonts')) return;
+  const l = document.createElement('link'); l.id = 'q-fonts'; l.rel = 'stylesheet';
+  l.href = 'https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:wght@400;700&display=swap';
+  document.head.appendChild(l);
+}
+const arDigits = (n) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
+const fold = (s) => String(s || '').toLowerCase().normalize('NFKD').replace(/[ً-ٰٟۖ-ۭ̀-ͯ]/g, '').replace(/[ʻʼ'`‘’ʿ-]/g, '').replace(/\s+/g, ' ');
+
+function libHead(eyebrow, title, sub) {
+  return `<div class="q-hero glass"><div class="q-hero-in"><div><div class="q-eyebrow">${icon('library')} ${eyebrow}</div><h1>${title}</h1>${sub ? `<p class="sub">${sub}</p>` : ''}</div></div></div>`;
+}
+function libTabs(active) {
+  const tabs = [['hub', '#/library', 'Library'], ['quran', '#/quran', 'The Noble Quran'], ['names', '#/library/names', '99 Names of Allah'], ['duas', '#/library/duas', 'Duas and adhkar']];
+  return `<nav class="q-tabs" aria-label="Library">${tabs.map(([k, h, l]) => `<a href="${h}" class="${k === active ? 'on' : ''}" ${k === active ? 'aria-current="page"' : ''}>${l}</a>`).join('')}</nav>`;
+}
+function libView(v, html) { loadFonts(); v.innerHTML = `<div class="view quran lib">${html}</div>`; return $('.lib', v); }
+
+/* ---------- Library hub ---------- */
+async function libraryHub() {
+  const v = shell('library');
+  const root = libView(v, `${libHead('Learn and remember', 'Library', 'The Quran, the 99 Names of Allah, and duas for every day, in Arabic with English and Uzbek.')}
+    ${libTabs('hub')}
+    <div class="lib-cards">
+      <a class="lib-card glass" href="#/quran"><span class="lib-ic" style="--g:linear-gradient(135deg,#0f766e,#14b8a6)">${icon('quran')}</span><div><h3>The Noble Quran</h3><p>114 surahs · 6,236 ayahs with recitation</p></div><span class="lib-ar q-ar" lang="ar" dir="rtl">ٱلْقُرْآنُ ٱلْكَرِيمُ</span></a>
+      <a class="lib-card glass" href="#/library/names"><span class="lib-ic" style="--g:linear-gradient(135deg,#b45309,#f59e0b)">${icon('star')}</span><div><h3>99 Names of Allah</h3><p>Al-Asmaʼ al-Husna with meanings</p></div><span class="lib-ar q-ar" lang="ar" dir="rtl">ٱلْأَسْمَاءُ ٱلْحُسْنَىٰ</span></a>
+      <a class="lib-card glass" href="#/library/duas"><span class="lib-ic" style="--g:linear-gradient(135deg,#6d28d9,#a78bfa)">${icon('heart')}</span><div><h3>Duas and adhkar</h3><p>La ilaha illallah, daily duas and duas from the Quran</p></div><span class="lib-ar q-ar" lang="ar" dir="rtl">الأَدْعِيَةُ وَالأَذْكَارُ</span></a>
+    </div>
+    <section class="glass panel lib-today" id="lib-today"></section>`);
+  try {
+    const [names, duas] = await Promise.all([getJSON('quran/names.json'), getJSON('quran/duas.json')]);
+    if (!root.isConnected) return;
+    const day = Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 864e5);
+    const n = names.names[day % 99];
+    const d = duas.items[day % duas.items.length];
+    $('#lib-today', root).innerHTML = `<div class="section-title"><h2>For today</h2></div>
+      <div class="lib-today-grid">
+        <a class="lib-name mini" href="#/library/names?n=${n.n}">${star(n.n)}<div class="q-ar" lang="ar" dir="rtl">${esc(n.ar)}</div><b translate="no">${esc(n.tr)}</b><div class="q-en" lang="en">${esc(n.en)}</div><div class="q-uz" lang="uz">${esc(n.uz)}</div></a>
+        ${duaCard(d, duas, true)}
+      </div>`;
+  } catch (e) { const el = $('#lib-today', root); if (el) el.innerHTML = `<p class="muted">${esc(e.message)}</p>`; }
+}
+const star = (n) => `<span class="q-star" aria-hidden="true"><span>${n}</span></span>`;
+
+/* ---------- 99 Names ---------- */
+async function namesView() {
+  const v = shell('library'); const alive = viewAlive();
+  v.innerHTML = loadingView();
+  let data; try { data = await getJSON('quran/names.json'); } catch (e) { if (alive()) v.innerHTML = errorView(e.message); return; }
+  if (!alive()) return;
+  const qs = new URLSearchParams((location.hash.split('?')[1]) || '');
+  const root = libView(v, `${libHead('Library', '99 Names of Allah', 'Al-Asmaʼ al-Husna: each Name in Arabic, with its transliteration and meaning in English and Uzbek.')}
+    ${libTabs('names')}
+    <div class="lib-tools glass"><span class="lib-search">${icon('target')}<input class="input" type="search" id="n-q" placeholder="Search a Name, meaning or number" aria-label="Search the 99 Names" autocomplete="off"></span><span class="faint small" id="n-count"></span></div>
+    <div class="lib-names" id="n-grid"></div>
+    <p class="hint lib-src">Arabic, transliteration and English meanings from the AlAdhan API (Asma al-Husna). Uzbek meanings prepared for AssignmentPro.</p>`);
+  const grid = $('#n-grid', root), count = $('#n-count', root), inp = $('#n-q', root);
+  const draw = () => {
+    const q = fold(inp.value.trim());
+    const list = data.names.filter((x) => !q || String(x.n) === q || [x.ar, x.tr, x.en, x.uz].some((f) => fold(f).includes(q)));
+    count.textContent = q ? `${list.length} of 99` : '99 Names';
+    grid.innerHTML = list.length ? list.map((x) => `<article class="lib-name glass" id="name-${x.n}">${star(x.n)}<div class="q-ar" lang="ar" dir="rtl">${esc(x.ar)}</div><b translate="no">${esc(x.tr)}</b><div class="q-en" lang="en">${esc(x.en)}</div><div class="q-uz" lang="uz">${esc(x.uz)}</div></article>`).join('')
+      : `<div class="empty" style="grid-column:1/-1"><div class="art">${icon('target')}</div><h3>No matching Names</h3><p>Try another word, or a number from 1 to 99.</p></div>`;
+  };
+  inp.addEventListener('input', draw);
+  draw();
+  const n = Number(qs.get('n'));
+  if (n >= 1 && n <= 99) { const el = $(`#name-${n}`, root); if (el) { el.classList.add('flash'); el.scrollIntoView({ block: 'center' }); } }
+}
+
+/* ---------- Duas ---------- */
+function duaCard(d, data, mini = false) {
+  const ref = d.surah ? `<a href="#/quran/s/${d.surah}?a=${d.ayah}">${esc(d.ref)}</a>` : `<a href="${esc(d.refUrl)}" target="_blank" rel="noopener">${esc(d.ref)}</a>`;
+  return `<article class="lib-dua glass ${mini ? 'mini' : ''}" id="dua-${esc(d.id)}">
+    <header><h3>${esc(d.title)}</h3><button type="button" class="icon-btn" data-copy="${esc(d.id)}" aria-label="Copy" title="Copy">${icon('copy')}</button></header>
+    <div class="q-ar" lang="ar" dir="rtl">${esc(d.ar)}</div>
+    ${d.tr ? `<div class="lib-tr" translate="no"><i>${esc(d.tr)}</i></div>` : ''}
+    <div class="lib-tl"><span class="lib-lang">English</span><div class="q-en" lang="en">${esc(d.en)}</div></div>
+    <div class="lib-tl"><span class="lib-lang">Oʻzbekcha</span><div class="q-uz" lang="uz">${esc(d.uz)}</div></div>
+    ${d.note ? `<p class="lib-note">${icon('info')}<span>${esc(d.note)}</span></p>` : ''}
+    <footer class="faint small" translate="no">${ref}</footer>
+  </article>`;
+}
+async function duasView() {
+  const v = shell('library'); const alive = viewAlive();
+  v.innerHTML = loadingView();
+  let data; try { data = await getJSON('quran/duas.json'); } catch (e) { if (alive()) v.innerHTML = errorView(e.message); return; }
+  if (!alive()) return;
+  let cat = 'all';
+  const root = libView(v, `${libHead('Library', 'Duas and adhkar', 'Words of remembrance and duas for every day, in Arabic with transliteration, English and Uzbek.')}
+    ${libTabs('duas')}
+    <div class="lib-tools glass"><span class="lib-search">${icon('target')}<input class="input" type="search" id="d-q" placeholder="Search duas" aria-label="Search duas" autocomplete="off"></span>
+      <div class="lib-cats" role="group" aria-label="Category"><button type="button" class="lang-pill" data-cat="all" aria-pressed="true">All</button>${data.categories.map((c) => `<button type="button" class="lang-pill" data-cat="${c.id}" aria-pressed="false">${esc(c.title)}</button>`).join('')}</div></div>
+    <div id="d-list"></div>
+    <p class="hint lib-src">Arabic, transliteration and English: Hisnul Muslim (Fortress of the Muslim, hisnmuslim.com). Duas from the Quran use the same verified text as the Quran reader, with the Uzbek translation of Muhammad Sodiq Muhammad Yusuf. Uzbek for the other duas was prepared for AssignmentPro; ask your teacher if a wording is unclear.</p>`);
+  const list = $('#d-list', root), inp = $('#d-q', root);
+  const draw = () => {
+    const q = fold(inp.value.trim());
+    const items = data.items.filter((d) => (cat === 'all' || d.cat === cat) && (!q || [d.title, d.ar, d.tr, d.en, d.uz, d.ref].some((f) => fold(f).includes(q))));
+    const cats = data.categories.filter((c) => items.some((d) => d.cat === c.id));
+    list.innerHTML = items.length ? cats.map((c) => `<section class="lib-sec"><div class="section-title"><h2>${esc(c.title)}</h2></div><div class="lib-duas">${items.filter((d) => d.cat === c.id).map((d) => duaCard(d, data)).join('')}</div></section>`).join('')
+      : `<div class="empty"><div class="art">${icon('target')}</div><h3>No matching duas</h3><p>Try another word.</p></div>`;
+  };
+  root.addEventListener('click', (e) => {
+    const c = e.target.closest('[data-cat]');
+    if (c) { cat = c.dataset.cat; $$('[data-cat]', root).forEach((b) => b.setAttribute('aria-pressed', String(b === c))); draw(); }
+  });
+  inp.addEventListener('input', draw);
+  draw();
+}
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-copy]'); if (!b) return;
+  try {
+    const data = await getJSON('quran/duas.json');
+    const d = data.items.find((x) => x.id === b.dataset.copy); if (!d) return;
+    await copyText([d.ar, d.tr, d.en, d.uz, d.ref].filter(Boolean).join('\n\n'));
+    toast('Copied');
+  } catch { toast('Could not copy.', 'err'); }
+});
+
+/* ---------- Report card (every grade in every assignment) ---------- */
+const scoreHTML = (x) => (x.status === 'graded' ? `<span class="score">${x.score}<small>/100</small></span>` : '<span class="faint">—</span>');
+const bandOf = (s) => (s == null ? '' : s >= 90 ? 'Excellent' : s >= 75 ? 'Good' : s >= 60 ? 'Satisfactory' : 'Needs support');
+function statBox(k, val, ic, bg, c) {
+  return `<div class="stat glass"><div class="k"><span class="ic" style="--ic:${bg};--icc:${c}">${icon(ic)}</span>${k}</div><div class="v">${val}</div></div>`;
+}
+function reportHTML(r, { viewer, linkWork }) {
+  const o = r.overall;
+  const avgV = o.avg == null ? '—' : `${o.avg}<small>/100</small>`;
+  const qPct = r.quran.total ? Math.round((r.quran.read / r.quran.total) * 1000) / 10 : 0;
+  return `<div class="report">
+    <div class="stats">
+      ${statBox('Average', avgV, 'trophy', 'rgba(251,191,36,.2)', '#fde68a')}
+      ${statBox('Graded', `${o.graded}<small>/${o.assigned}</small>`, 'star', 'rgba(52,211,153,.2)', '#a7f3d0')}
+      ${statBox('Turned in', `${o.turnedIn}<small>/${o.assigned}</small>`, 'check', 'rgba(139,123,255,.22)', '#d4cfff')}
+      ${statBox('Missing', o.missing, 'clock', 'rgba(251,113,133,.22)', '#fecdd3')}
+    </div>
+    ${o.avg != null ? `<p class="muted report-band">${icon('sparkle')}<span>Overall: <b>${bandOf(o.avg)}</b></span>${o.best != null ? ` · <span>Highest score: ${o.best}/100</span> · <span>Lowest score: ${o.lowest}/100</span>` : ''}</p>` : ''}
+    ${r.classes.length ? r.classes.map((c) => `<section class="glass panel report-class">
+      <div class="section-title"><div><h2>${esc(c.name)}</h2><div class="faint small">${c.teacher ? `<span>Teacher</span>: ${esc(c.teacher)}` : ''}${c.subject ? ` · ${esc(c.subject)}` : ''}</div></div>
+        <div class="report-avg">${c.avg == null ? '<span class="faint">No grades yet</span>' : `<span class="score">${c.avg}<small>/100</small></span><span class="faint small">Class average</span>`}</div></div>
+      ${c.assignments.length ? `<div class="table-wrap"><table class="table"><thead><tr><th>Assignment</th><th class="hide-m">Due</th><th>Status</th><th>Score</th></tr></thead><tbody>
+        ${c.assignments.map((x) => { const href = linkWork(x); return `<tr ${href ? `class="clickable" data-href="${href}" tabindex="0"` : ''}><td><div style="font-weight:600">${esc(x.title)}</div>${x.feedback ? `<div class="faint small report-fb">“${esc(x.feedback)}”</div>` : ''}</td>
+          <td class="hide-m muted small">${x.dueAt ? fmtDateTime(x.dueAt) : '—'}</td>
+          <td>${chip(x.status)}${x.missing ? ' ' + chip('late', 'Missing') : x.late ? ' ' + chip('late', 'Late') : ''}</td><td>${scoreHTML(x)}</td></tr>`; }).join('')}
+      </tbody></table></div>` : '<p class="muted">No assignments in this class yet.</p>'}
+    </section>`).join('') : `<section class="glass panel"><div class="empty"><div class="art">${icon('users')}</div><h3>Not in any class yet</h3><p>${viewer === 'student' ? 'Join a class with a code from your teacher.' : 'Grades appear here once the student joins a class.'}</p></div></section>`}
+    <section class="glass panel report-quran">
+      <div class="section-title"><h2>${icon('quran')} Learn Quran</h2></div>
+      <div class="report-q">
+        <div><b>${r.quran.read.toLocaleString(__m.i18n.locale)}</b><span>Ayahs read</span></div>
+        <div><b>${r.quran.memorized.toLocaleString(__m.i18n.locale)}</b><span>Ayahs memorized</span></div>
+        <div><b>${r.quran.surahsRead}</b><span>Surahs fully read</span></div>
+        <div><b>${r.quran.done}<small>/${r.quran.assignments}</small></b><span>Quran assignments done</span></div>
+      </div>
+      <div class="q-bar" aria-hidden="true"><i style="width:${Math.min(100, qPct)}%"></i></div>
+    </section>
+    <p class="faint small report-gen">Report generated ${fmtDateTime(r.generatedAt)}</p>
+  </div>`;
+}
+function bindRows(v) {
+  v.addEventListener('click', (e) => { const r = e.target.closest('[data-href]'); if (r) navigate(r.dataset.href); if (e.target.closest('[data-act="print"]')) window.print(); });
+  v.addEventListener('keydown', (e) => { const r = e.target.closest('[data-href]'); if (r && e.key === 'Enter') navigate(r.dataset.href); });
+}
+const printBtn = () => `<button type="button" class="btn" data-act="print">${icon('download')}Print or save as PDF</button>`;
+
+async function myGradesView() {
+  const v = shell('grades'); const alive = viewAlive();
+  v.innerHTML = loadingView();
+  let r; try { r = await api('GET', '/api/report/me'); } catch (e) { if (alive()) v.innerHTML = errorView(e.message); return; }
+  if (!alive()) return;
+  v.innerHTML = `<div class="view">
+    <div class="page-head"><div><div class="eyebrow">${icon('trophy')} Report card</div><h1>My grades</h1><p class="sub">Every grade in every assignment, by class.</p></div><div class="row-wrap no-print">${printBtn()}</div></div>
+    ${reportHTML(r, { viewer: 'student', linkWork: (x) => (x.status === 'not_started' ? '' : `#/work/${x.id}`) })}</div>`;
+  bindRows(v);
+}
+async function teacherReportView({ id }) {
+  const v = shell('students'); const alive = viewAlive();
+  v.innerHTML = loadingView();
+  let r; try { r = await api('GET', `/api/report/students/${encodeURIComponent(id)}`); } catch (e) { if (alive()) v.innerHTML = errorView(e.message, '#/t/students'); return; }
+  if (!alive()) return;
+  const mine = (x) => r.classes.some((c) => c.teacherId === state.user.id && c.assignments.includes(x));
+  v.innerHTML = `<div class="view">
+    <div class="crumbs no-print"><a href="#/t/students">Students</a>${icon('chevronR')}<a href="#/t/students/${r.student.id}">${esc(r.student.name)}</a></div>
+    <div class="page-head"><div class="row" style="gap:16px">${avatar(r.student.name, 'lg')}<div><div class="eyebrow">${icon('trophy')} Report card</div><h1>${esc(r.student.name)}</h1><p class="sub">Every grade in every assignment, in all of this student’s classes.</p></div></div>
+      <div class="row-wrap no-print"><a class="btn" href="#/messages/${r.student.id}">${icon('message')}Message</a>${printBtn()}</div></div>
+    ${r.parents && r.parents.length ? `<p class="muted report-parents">${icon('family')}<span>Parents linked</span>: ${r.parents.map((p) => `<span translate="no">${esc(p.name)}</span>`).join(', ')}</p>` : ''}
+    ${reportHTML(r, { viewer: 'teacher', linkWork: (x) => (mine(x) && x.submissionId && x.status !== 'in_progress' ? `#/t/review/${x.submissionId}` : '') })}</div>`;
+  bindRows(v);
+}
+
+/* ---------- Parents ---------- */
+async function parentHome() {
+  const v = shell('dash'); const alive = viewAlive();
+  v.innerHTML = loadingView();
+  let kids; try { kids = (await api('GET', '/api/parent/children')).children; } catch (e) { if (alive()) v.innerHTML = errorView(e.message); return; }
+  if (!alive()) return;
+  const first = state.user.name.split(' ')[0];
+  v.innerHTML = `<div class="view">
+    <div class="page-head"><div><div class="eyebrow">${icon('family')} Parent dashboard</div><h1>Assalamu alaykum, ${esc(first)}</h1><p class="sub">${kids.length ? 'See your children’s grades, assignments and Quran progress.' : 'Link your child’s account to see their grades.'}</p></div></div>
+    ${kids.length ? `<div class="kid-grid">${kids.map((k) => `<a class="kid-card glass" href="#/p/child/${k.id}">
+      <div class="row" style="gap:12px">${avatar(k.name)}<div style="min-width:0"><b translate="no">${esc(k.name)}</b><div class="faint small kid-classes">${k.classes.length ? k.classes.map(esc).join(', ') : '<span>Not in any class yet</span>'}</div></div></div>
+      <div class="kid-stats"><div><b>${k.overall.avg == null ? '—' : k.overall.avg}</b><span>Average</span></div><div><b>${k.overall.turnedIn}<small>/${k.overall.assigned}</small></b><span>Turned in</span></div><div><b class="${k.overall.missing ? 'warn' : ''}">${k.overall.missing}</b><span>Missing</span></div><div><b>${k.quran.read}</b><span>Ayahs read</span></div></div>
+      <span class="kid-open">View report card ${icon('chevronR')}</span></a>`).join('')}</div>` : ''}
+    <section class="glass panel link-kid">
+      <div class="section-title"><h2>${icon('plus')} Link a child</h2></div>
+      <p class="muted">Ask your child to open Account → Parent access in AssignmentPro and tell you their parent code.</p>
+      <form id="kid-form" class="row-wrap" style="gap:10px;align-items:flex-end" novalidate>
+        <div class="field" style="flex:1;min-width:200px"><label for="kid-code">Parent code</label><input class="input code-input" id="kid-code" name="code" maxlength="9" autocomplete="off" autocapitalize="characters" placeholder="K7QM-4TZP" translate="no"></div>
+        <button class="btn btn-primary" type="submit">${icon('link')}Link child</button>
+      </form>
+    </section></div>`;
+  onSubmit($('#kid-form', v), async (f) => {
+    const code = f.code.value.trim(); if (!code) return toast('Enter the parent code.', 'err');
+    try { const r = await api('POST', '/api/parent/children', { code }); toast(`${r.child.name} is now linked`); navigate(`#/p/child/${r.child.id}`); }
+    catch (e) { toast(e.message, 'err'); }
+  });
+}
+async function parentChild({ id }) {
+  const v = shell('dash'); const alive = viewAlive();
+  v.innerHTML = loadingView();
+  let r; try { r = await api('GET', `/api/parent/children/${encodeURIComponent(id)}/report`); } catch (e) { if (alive()) v.innerHTML = errorView(e.message, '#/p'); return; }
+  if (!alive()) return;
+  v.innerHTML = `<div class="view">
+    <div class="crumbs no-print"><a href="#/p">Parent dashboard</a>${icon('chevronR')}<span translate="no">${esc(r.student.name)}</span></div>
+    <div class="page-head"><div class="row" style="gap:16px">${avatar(r.student.name, 'lg')}<div><div class="eyebrow">${icon('trophy')} Report card</div><h1 translate="no">${esc(r.student.name)}</h1><p class="sub">Every grade in every assignment, by class.</p></div></div>
+      <div class="row-wrap no-print">${printBtn()}<button type="button" class="btn btn-ghost" data-act="unlink">Unlink</button></div></div>
+    ${reportHTML(r, { viewer: 'parent', linkWork: () => '' })}</div>`;
+  bindRows(v);
+  $('[data-act="unlink"]', v).addEventListener('click', async () => {
+    if (!(await confirmDialog({ title: 'Unlink this child?', body: 'You will no longer see their grades. They can give you a new code later.', confirm: 'Unlink', iconName: 'trash' }))) return;
+    try { await api('DELETE', `/api/parent/children/${r.student.id}`); toast('Unlinked'); navigate('#/p'); } catch (e) { toast(e.message, 'err'); }
+  });
+}
+/** Student Account page: the parent code and linked parents. */
+async function parentAccessPanel(el) {
+  const draw = async () => {
+    let d; try { d = await api('GET', '/api/me/parent-code'); } catch (e) { el.innerHTML = `<p class="muted">${esc(e.message)}</p>`; return; }
+    if (!el.isConnected) return;
+    el.innerHTML = `<h3 style="font-size:18px">Parent access</h3>
+      <p class="muted">Give this code to your parent. After they sign up as a parent and enter it, they can see your grades and Quran progress (not your messages).</p>
+      <div class="row-wrap" style="gap:10px"><span class="parent-code" translate="no">${esc(d.code)}</span><button type="button" class="btn" data-pc="copy">${icon('copy')}Copy</button><button type="button" class="btn btn-ghost" data-pc="new">${icon('refresh')}New code</button></div>
+      ${d.parents.length ? `<div class="parent-list">${d.parents.map((p) => `<div class="row" style="gap:10px">${avatar(p.name, 'sm')}<div style="flex:1;min-width:0"><b translate="no">${esc(p.name)}</b><div class="faint small" translate="no">${esc(p.email)}</div></div><button type="button" class="btn btn-ghost btn-sm" data-pc-remove="${p.id}">Remove</button></div>`).join('')}</div>` : '<p class="hint">No parent is linked yet.</p>'}`;
+  };
+  el.addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-pc],[data-pc-remove]'); if (!b) return;
+    try {
+      if (b.dataset.pc === 'copy') { await copyText($('.parent-code', el).textContent); toast('Code copied'); return; }
+      if (b.dataset.pc === 'new') {
+        if (!(await confirmDialog({ title: 'Make a new parent code?', body: 'The old code stops working. Parents already linked stay linked.', confirm: 'New code', iconName: 'refresh' }))) return;
+        await api('POST', '/api/me/parent-code/regenerate'); toast('New code ready');
+      }
+      if (b.dataset.pcRemove) {
+        if (!(await confirmDialog({ title: 'Remove this parent?', body: 'They will no longer see your grades.', confirm: 'Remove', iconName: 'trash' }))) return;
+        await api('DELETE', `/api/me/parents/${b.dataset.pcRemove}`); toast('Parent removed');
+      }
+      draw();
+    } catch (err) { toast(err.message, 'err'); }
+  });
+  draw();
+}
+Object.assign(__m.family, { parentAccessPanel });
+
+function registerFamilyRoutes() {
+  addRoute('/library', guard(null, libraryHub));
+  addRoute('/library/names', guard(null, namesView));
+  addRoute('/library/duas', guard(null, duasView));
+  addRoute('/s/grades', guard('student', myGradesView));
+  addRoute('/t/students/:id/report', guard('teacher', teacherReportView));
+  addRoute('/p', guard('parent', parentHome));
+  addRoute('/p/child/:id', guard('parent', parentChild));
+}
+Object.assign(__m.family, { registerFamilyRoutes, parentAccessPanel });
+})();
+
 /* ===== app.js ===== */
 __m.app = {};
 (() => {
@@ -5478,26 +6061,34 @@ const { registerWorkspaceRoute } = __m.workspace;
 /* ---------------- Shell ---------------- */
 const NAV = {
   teacher: [
-    { key: 'dash', href: '#/t', label: 'Dashboard', ic: 'home' },
+    { key: 'dash', href: '#/t', label: 'Dashboard', short: 'Home', ic: 'home' },
     { key: 'classes', href: '#/t/classes', label: 'Classes', ic: 'users' },
-    { key: 'assignments', href: '#/t/assignments', label: 'Assignments', ic: 'book', badge: 'toGrade' },
+    { key: 'assignments', href: '#/t/assignments', label: 'Assignments', short: 'Tasks', ic: 'book', badge: 'toGrade' },
     { key: 'students', href: '#/t/students', label: 'Students', ic: 'grad' },
     { key: 'quran', href: '#/quran/t', label: 'Learn Quran', short: 'Quran', ic: 'quran', cls: 'nav-quran' },
-    { key: 'messages', href: '#/messages', label: 'Messages', ic: 'message', badge: 'msgs' },
+    { key: 'library', href: '#/library', label: 'Library', ic: 'library', cls: 'nav-lib' },
+    { key: 'messages', href: '#/messages', label: 'Messages', short: 'Chat', ic: 'message', badge: 'msgs' },
     { key: 'settings', href: '#/settings', label: 'Account', ic: 'settings', desktopOnly: true },
   ],
   student: [
-    { key: 'dash', href: '#/s', label: 'Dashboard', ic: 'home' },
-    { key: 'assignments', href: '#/s/assignments', label: 'Assignments', ic: 'book', badge: 'todo' },
+    { key: 'dash', href: '#/s', label: 'Dashboard', short: 'Home', ic: 'home' },
+    { key: 'assignments', href: '#/s/assignments', label: 'Assignments', short: 'Tasks', ic: 'book', badge: 'todo' },
     { key: 'classes', href: '#/s/classes', label: 'Classes', ic: 'users' },
-    { key: 'quran', href: '#/quran', label: 'Learn Quran', short: 'Quran', ic: 'quran', cls: 'nav-quran' },
+    { key: 'quran', href: '#/quran/mine', label: 'Learn Quran', short: 'Quran', ic: 'quran', cls: 'nav-quran' },
+    { key: 'library', href: '#/library', label: 'Library', ic: 'library', cls: 'nav-lib' },
+    { key: 'grades', href: '#/s/grades', label: 'Grades', ic: 'trophy', desktopOnly: true },
     { key: 'history', href: '#/s/history', label: 'History', ic: 'history', desktopOnly: true },
-    { key: 'messages', href: '#/messages', label: 'Messages', ic: 'message', badge: 'msgs' },
+    { key: 'messages', href: '#/messages', label: 'Messages', short: 'Chat', ic: 'message', badge: 'msgs' },
     { key: 'settings', href: '#/settings', label: 'Account', ic: 'settings', desktopOnly: true },
+  ],
+  parent: [
+    { key: 'dash', href: '#/p', label: 'My children', ic: 'family' },
+    { key: 'library', href: '#/library', label: 'Library', ic: 'library', cls: 'nav-lib' },
+    { key: 'settings', href: '#/settings', label: 'Account', ic: 'settings' },
   ],
 };
 
-function homeFor(user) { return user && user.role === 'teacher' ? '#/t' : '#/s'; }
+function homeFor(user) { return !user ? '#/s' : user.role === 'teacher' ? '#/t' : user.role === 'parent' ? '#/p' : '#/s'; }
 
 /** Renders (or reuses) the app shell and returns the view container. */
 function shell(active) {
@@ -5508,7 +6099,7 @@ function shell(active) {
     $('#app').innerHTML = `<div class="shell" data-role="${u.role}" data-uid="${u.id}" data-name="${esc(u.name)}">
       <aside class="sidebar"><div class="sidebar-inner glass">
         ${brandHTML(homeFor(u))}
-        <div class="nav-label">${u.role === 'teacher' ? 'Teaching' : 'Learning'}</div>
+        <div class="nav-label">${u.role === 'teacher' ? 'Teaching' : u.role === 'parent' ? 'Family' : 'Learning'}</div>
         <nav class="nav" aria-label="Main">
           ${items.map((i) => `<a href="${i.href}" data-key="${i.key}" class="${i.cls || ''}">${icon(i.ic)}<span>${i.label}</span>${i.badge ? `<span class="badge" data-badge="${i.badge}" hidden></span>` : ''}</a>`).join('')}
           <a role="button" tabindex="0" data-bell aria-label="Notifications">${icon('bell')}<span>Notifications</span><span class="badge" data-bell-badge hidden></span></a>
@@ -5547,6 +6138,7 @@ function refreshBadges() {
     if (!state.user) return;
     try {
       let counts = {};
+      if (state.user.role === 'parent') return;
       if (state.user.role === 'teacher') counts.toGrade = (await api('GET', '/api/teacher/overview')).stats.toGrade;
       else counts.todo = (await api('GET', '/api/assignments')).assignments.filter((a) => a.progress === 'not_started' || a.progress === 'in_progress').length;
       $$('[data-badge]').forEach((b) => { if (!(b.dataset.badge in counts)) return; const n = counts[b.dataset.badge] || 0; b.textContent = n > 99 ? '99+' : n; b.hidden = !n; });
@@ -5586,7 +6178,7 @@ function landingView() {
         <a class="btn btn-primary btn-lg btn-block" href="#/login">Sign in</a>
         <a class="btn btn-lg btn-block" href="#/register">Sign up</a>
       </div>
-      <p class="hint" style="margin-top:16px">Student or teacher — you choose on the next page.</p>
+      <p class="hint" style="margin-top:16px">Student, teacher or parent — you choose on the next page.</p>
       ${langButtons()}
     </section>
   </div>`;
@@ -5597,7 +6189,8 @@ function authView(mode) {
   if (state.user) { navigate(homeFor(state.user), { replace: true }); return; }
   const qs = query();
   let lastRole = ''; try { lastRole = localStorage.getItem('ap_last_role') || ''; } catch { /* ignore */ }
-  let role = qs.get('role') ? (qs.get('role') === 'teacher' ? 'teacher' : 'student') : (lastRole === 'teacher' ? 'teacher' : 'student');
+  const ROLES = ['student', 'teacher', 'parent'];
+  let role = ROLES.includes(qs.get('role')) ? qs.get('role') : ROLES.includes(lastRole) ? lastRole : 'student';
   const code = (qs.get('code') || '').replace(/\D/g, '').slice(0, 8);
   const next = qs.get('next') || '';
   const reg = mode === 'register';
@@ -5609,6 +6202,7 @@ function authView(mode) {
         <span class="thumb"></span>
         <button type="button" data-role="student" aria-pressed="${role === 'student'}">${icon('grad')}Student</button>
         <button type="button" data-role="teacher" aria-pressed="${role === 'teacher'}">${icon('teacher')}Teacher</button>
+        <button type="button" data-role="parent" aria-pressed="${role === 'parent'}">${icon('family')}Parent</button>
       </div>
       <h2 style="margin-top:24px" class="a-title"></h2>
       <p class="sub a-sub"></p>
@@ -5639,10 +6233,13 @@ function authView(mode) {
     const btn = $(`[data-role="${r}"]`, seg);
     thumb.style.width = btn.offsetWidth + 'px';
     thumb.style.transform = `translateX(${btn.offsetLeft - 4}px)`;
-    $('.a-title', card).textContent = reg ? (r === 'teacher' ? 'Create a teacher account' : 'Create a student account') : (r === 'teacher' ? 'Teacher sign in' : 'Student sign in');
-    $('.a-sub', card).textContent = reg
-      ? (r === 'teacher' ? 'Create classes, publish assignments and grade submissions.' : 'Join your classes and complete assignments.')
-      : (r === 'teacher' ? 'Welcome back. Your classes are waiting.' : 'Welcome back. Let’s pick up where you left off.');
+    const T = {
+      student: ['Create a student account', 'Student sign in', 'Join your classes and complete assignments.', 'Welcome back. Let’s pick up where you left off.'],
+      teacher: ['Create a teacher account', 'Teacher sign in', 'Create classes, publish assignments and grade submissions.', 'Welcome back. Your classes are waiting.'],
+      parent: ['Create a parent account', 'Parent sign in', 'Follow your child’s grades, assignments and Quran progress.', 'Welcome back. See how your children are doing.'],
+    }[r];
+    $('.a-title', card).textContent = reg ? T[0] : T[1];
+    $('.a-sub', card).textContent = reg ? T[2] : T[3];
     const cf = $('.code-field', card); if (cf) cf.hidden = r !== 'student';
     $$('[data-switch]', card).forEach((a) => { a.href = `#/${reg ? 'login' : 'register'}?role=${r}${code ? '&code=' + code : ''}`; });
   };
@@ -5709,7 +6306,7 @@ async function settingsView() {
     <div class="page-head"><div><div class="eyebrow">${icon('settings')} Account</div><h1>Account settings</h1><p class="sub">Manage your profile, password and sessions.</p></div></div>
     <div class="grid grid-2">
       <section class="glass panel form-grid">
-        <div class="row">${avatar(u.name, 'lg')}<div><h3 style="font-size:19px">${esc(u.name)}</h3><div class="muted small">${u.role === 'teacher' ? 'Teacher' : 'Student'} · ${esc(u.email)}</div></div></div>
+        <div class="row">${avatar(u.name, 'lg')}<div><h3 style="font-size:19px">${esc(u.name)}</h3><div class="muted small">${{ teacher: 'Teacher', parent: 'Parent' }[u.role] || 'Student'} · ${esc(u.email)}</div></div></div>
         <hr class="divider">
         <form class="form-grid" id="profile-form">
           <div class="field"><label for="s-name">Full name</label><input class="input" id="s-name" name="name" value="${esc(u.name)}" maxlength="80" required></div>
@@ -5728,8 +6325,9 @@ async function settingsView() {
       </section>
       <section class="glass panel form-grid">
         <h3 style="font-size:18px">Account type</h3>
-        <p class="muted">This is a <b style="text-transform:capitalize">${u.role}</b> account. The account type is set when the account is created and cannot be changed.</p>
+        <p class="muted"><span>${{ teacher: 'This is a teacher account.', parent: 'This is a parent account.' }[u.role] || 'This is a student account.'}</span> <span>The account type is set when the account is created and cannot be changed.</span></p>
       </section>
+      ${u.role === 'student' ? '<section class="glass panel form-grid" id="parent-access"></section>' : ''}
       <section class="glass panel form-grid">
         <h3 style="font-size:18px">Language</h3>
         <p class="muted">The whole app is shown in the language you pick. Your classes, assignments and messages stay as they were written.</p>
@@ -5746,6 +6344,7 @@ async function settingsView() {
         ${zeeyo()}
       </section>
     </div></div>`;
+  if (u.role === 'student') __m.family.parentAccessPanel($('#parent-access', v));
   onSubmit($('#profile-form', v), async () => {
     const name = $('#s-name', v).value.trim();
     try { const r = await api('PATCH', '/api/me', { name }); state.user = r.user; toast('Profile saved'); settingsView(); }
@@ -5776,7 +6375,7 @@ async function logout() {
 async function joinRoute({ code }) {
   const c = String(code || '').replace(/\D/g, '');
   if (!state.user) { navigate(`#/register?role=student&code=${c}`, { replace: true }); return; }
-  if (state.user.role !== 'student') { toast('Class codes are for student accounts. You are signed in as a teacher.', 'err'); navigate(homeFor(state.user), { replace: true }); return; }
+  if (state.user.role !== 'student') { toast(state.user.role === 'parent' ? 'Class codes are for student accounts. You are signed in as a parent.' : 'Class codes are for student accounts. You are signed in as a teacher.', 'err'); navigate(homeFor(state.user), { replace: true }); return; }
   try {
     const r = await api('POST', '/api/classes/join', { code: c });
     toast(r.alreadyMember ? `You're already in ${r.class.name}` : `You joined ${r.class.name}!`);
@@ -5795,6 +6394,7 @@ addRoute('/join/:code', joinRoute);
 registerStudentRoutes();
 registerTeacherRoutes();
 __m.quran.registerQuranRoutes();
+__m.family.registerFamilyRoutes();
 registerWorkspaceRoute();
 registerMessageRoutes();
 
